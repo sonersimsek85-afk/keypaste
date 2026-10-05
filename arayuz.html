@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🔑 KeyPaste — AI anahtar kasası</title>
+<style>
+  :root{--bg:#0e1117;--kart:#161b22;--kart2:#1c2330;--cizgi:#2b3444;--yazi:#e6edf3;
+        --soluk:#8b98a8;--vurgu:#7aa2f7;--yesil:#3fb950;--kirmizi:#f85149;--sari:#d29922}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--yazi);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 26px 12px;border-bottom:1px solid var(--cizgi);display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+  h1{margin:0;font-size:21px}
+  header .alt{color:var(--soluk);font-size:12.5px}
+  header .sag{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  main{padding:18px 26px 70px;max-width:1000px;margin:0 auto}
+  .panel{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .panel h3{margin:0 0 6px;font-size:15.5px}
+  .panel .ipucu{color:var(--soluk);font-size:12.8px;margin-bottom:10px}
+  .satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input[type=text],input[type=password]{flex:1;min-width:200px;background:var(--kart2);border:1px solid var(--cizgi);
+        border-radius:8px;color:var(--yazi);padding:10px 12px;font:14px/1.4 ui-monospace,monospace}
+  input:focus{outline:none;border-color:var(--vurgu)}
+  .dugme{background:var(--kart2);border:1px solid var(--cizgi);color:var(--yazi);border-radius:8px;
+         padding:9px 14px;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-block}
+  .dugme:hover{border-color:var(--vurgu)}
+  .dugme.ana{background:#1d3a63;border-color:#2c5aa0}
+  .dugme.dene{color:var(--sari)} .dugme.sil{color:var(--kirmizi)} .dugme.link{color:var(--vurgu)}
+  .sonuc{font-size:13px;margin-top:9px;min-height:17px}
+  .sonuc.ok{color:var(--yesil)} .sonuc.hata{color:var(--kirmizi)}
+  .adaylar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .aday{background:#12261a;border:1px solid #2c4a35;color:var(--yesil);border-radius:20px;
+        padding:7px 13px;font-size:13px;cursor:pointer}
+  .aday.dusuk{background:#241f12;border-color:#4a3f2c;color:var(--sari)}
+  .aday:hover{filter:brightness(1.25)}
+  .tarama-liste{max-height:250px;overflow:auto;margin-top:10px;border-top:1px solid var(--cizgi);padding-top:8px}
+  .bulgu{display:flex;gap:10px;align-items:center;padding:6px 2px;font-size:13px;border-bottom:1px dashed #222a36}
+  .bulgu .yol{color:var(--soluk);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ara-kutu{position:relative;margin-bottom:14px}
+  #oneriler{position:absolute;z-index:9;left:0;right:0;top:48px;background:var(--kart2);
+            border:1px solid var(--cizgi);border-radius:10px;overflow:hidden;display:none}
+  #oneriler div{padding:9px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:14px}
+  #oneriler div:hover{background:#222c3d}
+  #oneriler .sebep{color:var(--soluk);font-size:12.5px}
+  .kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .kart.bagli{border-color:#2c4a35} .kart.vurgu{box-shadow:0 0 0 2px var(--vurgu) inset}
+  .baslik{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .baslik h2{margin:0;font-size:16px}
+  .etiketler{display:flex;gap:6px;flex-wrap:wrap}
+  .rozet{font-size:11.5px;padding:3px 8px;border-radius:20px;border:1px solid var(--cizgi);color:var(--soluk)}
+  .rozet.ok{color:var(--yesil);border-color:#2c4a35;background:#12261a}
+  .adimlar{color:var(--soluk);font-size:13px;margin:9px 0 10px;padding-left:18px}
+  .maliyet{font-size:12.8px;color:var(--sari);margin-bottom:10px}
+  .alan{display:flex;gap:8px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+  .alan label{width:120px;color:var(--soluk);font-size:13px}
+  .altbilgi{color:var(--soluk);font-size:12.4px;text-align:center;margin-top:22px;line-height:1.7}
+  code{background:var(--kart2);padding:2px 6px;border-radius:5px;font-size:12.4px}
+
+  /* ---- kilit ekranı ---- */
+  #kilit{position:fixed;inset:0;background:rgba(8,10,14,.96);backdrop-filter:blur(3px);z-index:60;
+         display:none;align-items:center;justify-content:center;padding:20px}
+  #kilit.acik{display:flex}
+  #kilit .kutu{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:24px 26px;
+               width:100%;max-width:430px;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+  #kilit h2{margin:0 0 6px;font-size:18px}
+  #kilit .ipucu{color:var(--soluk);font-size:13px;margin-bottom:16px;line-height:1.6}
+  #kilit input{width:100%;margin-bottom:10px}
+  #kilit .dugme{width:100%;text-align:center;margin-top:4px}
+  #kilit .onay{display:flex;gap:8px;align-items:flex-start;color:var(--soluk);font-size:12.6px;margin:8px 0 4px}
+  #kilit .bag{color:var(--vurgu);font-size:12.6px;cursor:pointer;margin-top:14px;display:inline-block}
+  #kilit .guc{font-size:12.2px;margin:-4px 0 8px;min-height:15px}
+  .guc-zayif{color:var(--kirmizi)} .guc-orta{color:var(--sari)} .guc-iyi{color:var(--yesil)}
+  body.kilitli main,body.kilitli header .sag{filter:blur(4px);pointer-events:none;user-select:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔑 KeyPaste <span class="alt" id="surum"></span></h1>
+  <div class="sag">
+    <span class="alt" id="kasaDurum">kasa durumu okunuyor…</span>
+    <select id="kilitSure" class="dugme" title="Hareketsizlikte otomatik kilit">
+      <option value="0">kilit yok</option>
+      <option value="1">1 dk</option>
+      <option value="5">5 dk</option>
+      <option value="10" selected>10 dk</option>
+      <option value="30">30 dk</option>
+      <option value="60">60 dk</option>
+    </select>
+    <button class="dugme" id="kilitleBtn">🔒 Kilitle</button>
+  </div>
+</header>
+<main>
+  <!-- 1) HIZLI EKLE -->
+  <div class="panel">
+    <h3>⚡ Hızlı ekle — anahtarı yapıştır, gerisini bırak</h3>
+    <div class="ipucu">Anahtarın biçiminden hangi servis olduğunu <b>kendisi bulur</b>. İki parçalı anahtarlar (Key ID:Secret) için ikisini <code>:</code> ile birlikte yapıştır.</div>
+    <div class="satir">
+      <input type="password" id="hizli" placeholder="sk-… / AIza… / gsk_… / keyid:secret" autocomplete="off" spellcheck="false">
+      <button class="dugme ana" id="taniBtn">Tanı</button>
+    </div>
+    <div class="adaylar" id="adaylar"></div>
+    <div class="sonuc" id="hizliSonuc"></div>
+  </div>
+
+  <!-- 2) .ENV TARAMA -->
+  <div class="panel">
+    <h3>🔍 Bilgisayarımı tara — mevcut anahtarları bul</h3>
+    <div class="ipucu">Ev dizinindeki <code>.env</code> dosyalarını tarar, bulduğu anahtarları kasaya taşır. Değerler <b>tarayıcıya hiç gönderilmez</b>, aktarım sunucu tarafında yapılır.</div>
+    <div class="satir"><button class="dugme" id="taraBtn">Taramayı başlat</button></div>
+    <div class="sonuc" id="taramaSonuc"></div>
+    <div class="tarama-liste" id="taramaListe"></div>
+    <div class="satir" id="aktarSatir" style="margin-top:10px;display:none">
+      <button class="dugme ana" id="aktarBtn">Seçilenleri kasaya aktar</button>
+    </div>
+  </div>
+
+  <!-- 3) ARAMA -->
+  <div class="ara-kutu">
+    <input type="text" id="ara" placeholder="Marka veya model yaz → doğru servise yönlendir  (örn. Kling 3.0, Sora, ElevenLabs)" autocomplete="off">
+    <div id="oneriler"></div>
+  </div>
+
+  <div id="liste"></div>
+  <div class="altbilgi">KeyPaste v0.3 · yerel panel 127.0.0.1:8789 · katalog: <span id="katalogSayi"></span> ·
+    kasa <b>Argon2id + AES-256-GCM</b> ile şifreli · araçlar anahtarı <code>keypaste-al &lt;hizmet&gt;</code> ile okur</div>
+</main>
+
+<!-- kilit ekranı -->
+<div id="kilit">
+  <div class="kutu">
+    <h2 id="kilitBaslik">🔒 Kasa kilitli</h2>
+    <div class="ipucu" id="kilitIpucu">Devam etmek için master parolanı gir.</div>
+    <input type="password" id="kilitParola" placeholder="master parola" autocomplete="current-password">
+    <div class="guc" id="kilitGuc"></div>
+    <input type="password" id="kilitParola2" placeholder="master parola (tekrar)" style="display:none" autocomplete="new-password">
+    <label class="onay" id="kilitGocSatir" style="display:none">
+      <input type="checkbox" id="kilitGoc" checked style="width:auto;flex:0 0 auto">
+      <span>Kasada düz metin kayıt varsa şifreli kasaya aktar (yedek korunur, silinmez)</span>
+    </label>
+    <button class="dugme ana" id="kilitBtn">Aç</button>
+    <div class="sonuc" id="kilitSonuc"></div>
+    <span class="bag" id="sifirlaBag">Parolamı unuttum / kasayı sıfırla</span>
+    <div id="sifirlaKutu" style="display:none;margin-top:12px">
+      <div class="ipucu">Bu işlem geri alınamaz: kayıtlar silinir. Onaylamak için <code>SIFIRLA</code> yaz.</div>
+      <input type="text" id="sifirlaOnay" placeholder="SIFIRLA">
+      <button class="dugme sil" id="sifirlaBtn">Kasayı sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let HIZMETLER = [], SORGU = '', TARAMA = [], KASA = {}, SAYAC = null;
+const el = id => document.getElementById(id);
+
+/* --- 423 (kasa kilitli) yanıtını merkezde yakala --- */
+async function api(yol, secenek){
+  const r = await fetch(yol, secenek);
+  if (r.status === 423){ kasaDurumYukle(); throw new Error('kasa kilitli'); }
+  return r;
+}
+
+function kartHtml(h){
+  const alanlar = h.alanlar.map(a => `<div class="alan"><label>${a.etiket}</label>
+      <input type="password" data-alan="${a.ad}"
+        placeholder="${h.onizleme[a.ad] ? 'kayıtlı: ' + h.onizleme[a.ad] : 'değer gir'}" autocomplete="off" spellcheck="false"></div>`).join('');
+  const adimlar = (h.adimlar || []).length ? `<ol class="adimlar">${h.adimlar.map(s => `<li>${s}</li>`).join('')}</ol>` : '';
+  const link = h.baglanti ? `<a class="dugme link" href="${h.baglanti}" target="_blank" rel="noopener">🔗 Anahtarı al</a>` : '';
+  const etiketler = (h.kategoriler || []).map(k => `<span class="rozet">${k}</span>`).join('');
+  return `<div class="kart ${h.kayitli ? 'bagli' : ''}" data-hizmet="${h.anahtar}" id="k-${h.anahtar}">
+    <div class="baslik"><h2>${h.etiket}</h2>
+      <div class="etiketler">${etiketler}${h.tanima_var ? '<span class="rozet">otomatik tanıma ✓</span>' : ''}
+        <span class="rozet ${h.kayitli ? 'ok' : ''}">${h.kayitli ? 'kayıtlı · ' + h.guncelleme : 'boş'}</span></div></div>
+    ${adimlar}${h.maliyet ? `<div class="maliyet">💰 ${h.maliyet}</div>` : ''}${alanlar}
+    <div class="alan" style="margin-top:8px">
+      <button class="dugme ana" data-islem="kaydet">Kaydet</button>${link}
+      ${h.kayitli && h.test_var ? '<button class="dugme dene" data-islem="dene">Test et</button>' : ''}
+      ${h.kayitli ? '<button class="dugme sil" data-islem="sil">Sil</button>' : ''}
+    </div><div class="sonuc"></div></div>`;
+}
+
+function ciz(){
+  const q = SORGU.toLowerCase();
+  const gorunen = HIZMETLER.filter(h => !q || h.etiket.toLowerCase().includes(q)
+      || (h.modeller || []).some(m => m.toLowerCase().includes(q))
+      || (h.kategoriler || []).some(k => k.toLowerCase().includes(q)) || h.anahtar.includes(q));
+  el('liste').innerHTML = gorunen.length ? gorunen.map(kartHtml).join('')
+      : '<div class="panel">Eşleşen hizmet yok — "Özel / listede olmayan servis" kartından serbest kayıt yapabilirsin.</div>';
+  el('liste').querySelectorAll('button[data-islem]').forEach(b => b.onclick = () => islem(b));
+}
+
+async function veriYukle(){
+  const d = await (await api('/api/hizmetler')).json();
+  HIZMETLER = d.hizmetler; el('surum').textContent = 'v' + d.surum;
+  el('katalogSayi').textContent = HIZMETLER.length + ' hizmet'; ciz();
+  const dd = await (await api('/api/durum')).json();
+  el('depoDurum') && (el('depoDurum').textContent = '');
+  el('kasaDurum').textContent = dd.kasa && dd.kasa.kurulu
+      ? `🔓 kasa açık · ${(dd.kayitli_hizmet || []).length} kayıtlı hizmet`
+      : `kasa: ${(dd.kayitli_hizmet || []).length} kayıtlı hizmet`;
+  if (dd.kasa) el('kilitSure').value = String(dd.kasa.otomatik_kilit_dk ?? 10);
+}
+
+/* ---------------- kilit ekranı ---------------- */
+function kilitGizle(){ el('kilit').classList.remove('acik'); document.body.classList.remove('kilitli'); }
+
+function kilitGoster(mod){
+  KASA.mod = mod;
+  el('kilit').classList.add('acik'); document.body.classList.add('kilitli');
+  const kurulum = mod === 'kur';
+  el('kilitBaslik').textContent = kurulum ? '🔐 Şifreli kasayı kur' : '🔒 Kasa kilitli';
+  el('kilitIpucu').textContent = kurulum
+    ? 'Master parola belirle. Kayıtlar bu paroladan türetilen anahtarla (Argon2id) şifrelenir ve AES-256-GCM ile saklanır. Parolayı kaybedersen kayıtlar açılamaz.'
+    : 'Devam etmek için master parolanı gir.';
+  el('kilitBtn').textContent = kurulum ? 'Kasayı kur' : 'Aç';
+  el('kilitParola2').style.display = kurulum ? 'block' : 'none';
+  el('kilitGocSatir').style.display = kurulum && KASA.duz_metin_kalan ? 'flex' : 'none';
+  el('kilitParola').value = ''; el('kilitParola2').value = '';
+  el('kilitSonuc').textContent = '';
+  setTimeout(() => el('kilitParola').focus(), 60);
+}
+
+async function kasaDurumYukle(){
+  const d = await (await fetch('/api/kasa/durum')).json();
+  KASA = d;
+  if (!d.kurulu){ kilitGoster('kur'); return; }
+  if (d.kilitli){ kilitGoster('ac'); return; }
+  kilitGizle();
+  await veriYukle();
+  sayacBasla();
+}
+
+function sayacBasla(){
+  clearInterval(SAYAC);
+  SAYAC = setInterval(async () => {
+    try{
+      const d = await (await fetch('/api/kasa/durum')).json();
+      if (!d.kurulu || d.kilitli){ kasaDurumYukle(); return; }
+      const kalan = d.kalan_sn;
+      el('kasaDurum').textContent = '🔓 kasa açık' + (kalan > 0 ? ` · otomatik kilit ${Math.floor(kalan/60)}:${String(kalan%60).padStart(2,'0')}` : '');
+    }catch(e){}
+  }, 15000);
+}
+
+el('kilitBtn').onclick = async () => {
+  const s = el('kilitSonuc'), parola = el('kilitParola').value;
+  s.className = 'sonuc'; s.textContent = '…';
+  try{
+    if (KASA.mod === 'kur'){
+      if (parola !== el('kilitParola2').value){ s.className='sonuc hata'; s.textContent='✗ parolalar aynı değil'; return; }
+      const r = await (await fetch('/api/kasa/kur', {method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({parola, goc: el('kilitGoc').checked})})).json();
+      if (!r.ok){ s.className='sonuc hata'; s.textContent = '✗ ' + r.hata; return; }
+      s.className='sonuc ok';
+      s.textContent = '✓ ' + r.mesaj + (r.goc ? ` · ${r.kayit} kayıt taşındı` : '') + (r.uyari ? ` (${r.uyari})` : '');
+      setTimeout(kasaDurumYukle, 500);
+    } else {
+      const r = await (await fetch('/api/kasa/ac', {method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({parola})})).json();
+      if (!r.ok){ s.className='sonuc hata'; s.textContent = '✗ ' + r.hata; return; }
+      s.className='sonuc ok'; s.textContent='✓ kasa açıldı';
+      setTimeout(() => { kilitGizle(); veriYukle(); sayacBasla(); }, 250);
+    }
+  }catch(e){ s.className='sonuc hata'; s.textContent='✗ hata: ' + e; }
+};
+el('kilitParola').addEventListener('keydown', e => { if (e.key === 'Enter') el('kilitBtn').click(); });
+el('kilitParola2').addEventListener('keydown', e => { if (e.key === 'Enter') el('kilitBtn').click(); });
+el('kilitParola').addEventListener('input', e => {
+  if (KASA.mod !== 'kur'){ el('kilitGuc').textContent = ''; return; }
+  const p = e.target.value, tur = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter(r => r.test(p)).length;
+  const g = el('kilitGuc');
+  if (!p){ g.textContent=''; return; }
+  if (p.length < 8){ g.className='guc guc-zayif'; g.textContent = 'en az 8 karakter olmalı'; }
+  else if (p.length < 12 && tur < 3){ g.className='guc guc-orta'; g.textContent = 'zayıf — 12+ karakter veya 3+ karakter türü önerilir'; }
+  else { g.className='guc guc-iyi'; g.textContent = '✓ iyi'; }
+});
+
+el('kilitleBtn').onclick = async () => {
+  await fetch('/api/kasa/kilitle', {method:'POST'});
+  kasaDurumYukle();
+};
+el('kilitSure').onchange = async e => {
+  await api('/api/kasa/kilit-suresi', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({dk: +e.target.value})});
+  sayacBasla();
+};
+el('sifirlaBag').onclick = () => {
+  const k = el('sifirlaKutu');
+  k.style.display = k.style.display === 'none' ? 'block' : 'none';
+};
+el('sifirlaBtn').onclick = async () => {
+  const s = el('kilitSonuc');
+  const r = await (await fetch('/api/kasa/sifirla', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({onay: el('sifirlaOnay').value})})).json();
+  s.className = 'sonuc ' + (r.ok ? 'ok' : 'hata');
+  s.textContent = (r.ok ? '✓ ' : '✗ ') + (r.mesaj || r.hata || '');
+  if (r.ok) setTimeout(kasaDurumYukle, 400);
+};
+
+/* --- hızlı ekle --- */
+el('taniBtn').onclick = async () => {
+  const deger = el('hizli').value.trim(), sonuc = el('hizliSonuc');
+  if (!deger){ sonuc.className='sonuc hata'; sonuc.textContent='✗ önce anahtarı yapıştır'; return; }
+  sonuc.className='sonuc'; sonuc.textContent='…'; el('adaylar').innerHTML='';
+  const t = await (await api('/api/tani', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({deger})})).json();
+  sonuc.textContent = t.not || '';
+  el('adaylar').innerHTML = (t.adaylar || []).map(a =>
+    `<span class="aday ${a.guven === 'yüksek' ? '' : 'dusuk'}" data-h="${a.anahtar}">${a.etiket} · ${a.guven} güven</span>`).join('');
+  el('adaylar').querySelectorAll('.aday').forEach(x => x.onclick = async () => {
+    sonuc.className='sonuc'; sonuc.textContent='kaydediliyor…';
+    const r = await (await api('/api/hizli-ekle', {method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({hizmet: x.dataset.h, deger})})).json();
+    sonuc.className = 'sonuc ' + (r.ok ? 'ok' : 'hata');
+    sonuc.textContent = (r.ok ? '✓ ' : '✗ ') + (r.mesaj || r.hata || '');
+    if (r.ok){ el('hizli').value=''; el('adaylar').innerHTML=''; setTimeout(veriYukle, 500); }
+  });
+};
+
+/* --- .env tarama --- */
+el('taraBtn').onclick = async () => {
+  const s = el('taramaSonuc'); s.className='sonuc'; s.textContent='taranıyor… (birkaç saniye)';
+  el('taramaListe').innerHTML=''; el('aktarSatir').style.display='none';
+  const d = await (await api('/api/env-tara', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'})).json();
+  if (!d.ok){ s.className='sonuc hata'; s.textContent = '✗ ' + (d.hata || 'tarama başarısız'); return; }
+  TARAMA = d.bulunanlar || [];
+  s.className = 'sonuc ok';
+  s.textContent = TARAMA.length ? `✓ ${TARAMA.length} anahtar bulundu (${d.kok})` : `Bulgu yok — ${d.kok} içinde .env dosyası ya da tanınan anahtar yok.`;
+  el('taramaListe').innerHTML = TARAMA.map((b, i) =>
+    `<label class="bulgu"><input type="checkbox" data-i="${i}" checked>
+      <b>${b.hizmet}</b> · ${b.degisken} = ${b.onizleme}
+      <span class="yol">${b.kaynak}</span></label>`).join('');
+  el('aktarSatir').style.display = TARAMA.length ? 'flex' : 'none';
+};
+el('aktarBtn').onclick = async () => {
+  const secili = [...el('taramaListe').querySelectorAll('input[type=checkbox]:checked')].map(c => {
+    const b = TARAMA[+c.dataset.i];
+    return {kaynak: b.kaynak, degisken: b.degisken, hizmet: b.hizmet, alan: b.alan};
+  });
+  const s = el('taramaSonuc');
+  if (!secili.length){ s.className='sonuc hata'; s.textContent='✗ hiç seçim yok'; return; }
+  const d = await (await api('/api/env-aktar', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({kayitlar: secili})})).json();
+  s.className = d.aktarilan ? 'sonuc ok' : 'sonuc hata';
+  s.textContent = (d.aktarilan ? '✓ ' : '✗ ') + d.mesaj;
+  setTimeout(veriYukle, 600);
+};
+
+/* --- kaydet/test/sil --- */
+async function islem(dugme){
+  const kart = dugme.closest('.kart'), hizmet = kart.dataset.hizmet;
+  const sonuc = kart.querySelector('.sonuc'), islem = dugme.dataset.islem;
+  sonuc.className='sonuc'; sonuc.textContent='…';
+  try{
+    let yol, govde;
+    if (islem === 'kaydet'){
+      const alanlar = {};
+      kart.querySelectorAll('input[data-alan]').forEach(i => { if (i.value.trim()) alanlar[i.dataset.alan] = i.value.trim(); });
+      yol='/api/kaydet'; govde={hizmet, alanlar};
+    } else if (islem === 'sil'){ yol='/api/sil'; govde={hizmet}; }
+    else { yol='/api/dene'; govde={hizmet}; }
+    const r = await (await api(yol, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(govde)})).json();
+    sonuc.className = 'sonuc ' + (r.ok ? 'ok' : 'hata');
+    sonuc.textContent = (r.ok ? '✓ ' : '✗ ') + (r.mesaj || r.hata || '');
+    if (r.ok && islem !== 'dene') setTimeout(veriYukle, 600);
+  }catch(e){ sonuc.className='sonuc hata'; sonuc.textContent='✗ ' + e.message; }
+}
+
+/* --- arama --- */
+let zz;
+el('ara').addEventListener('input', async e => {
+  SORGU = e.target.value.trim(); ciz();
+  const oneri = el('oneriler');
+  if (!SORGU){ oneri.style.display='none'; return; }
+  clearTimeout(zz);
+  zz = setTimeout(async () => {
+    const d = await (await api('/api/ara?q=' + encodeURIComponent(SORGU))).json();
+    if (!d.sonuclar.length){ oneri.style.display='none'; return; }
+    oneri.innerHTML = d.sonuclar.map(s => `<div data-git="${s.anahtar}"><span>${s.etiket}</span><span class="sebep">${s.sebep}</span></div>`).join('');
+    oneri.style.display='block';
+    oneri.querySelectorAll('div[data-git]').forEach(x => x.onclick = () => {
+      oneri.style.display='none';
+      const k = el('k-' + x.dataset.git);
+      if (k){ k.scrollIntoView({behavior:'smooth', block:'center'}); k.classList.add('vurgu');
+              setTimeout(() => k.classList.remove('vurgu'), 2200); }
+    });
+  }, 180);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.ara-kutu')) el('oneriler').style.display='none'; });
+
+kasaDurumYukle();
+</script>
+</body>
+</html>

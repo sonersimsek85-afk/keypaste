@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""keypaste-al — köprü komutlar için anahtar okuyucu (şifreli kasadan).
+
+Kullanım:
+    keypaste-al higgsfield                 # tüm alanları KEY=DEĞER olarak basar
+    keypaste-al higgsfield --alan secret   # yalnız bir alanı basar (script dostu)
+    keypaste-al higgsfield --json          # JSON olarak basar
+    keypaste-al --liste                    # kayıtlı hizmetleri listeler
+
+Nasıl çalışır: anahtar değerleri ŞİFRELİ kasadan yalnız KASA AÇIKKEN okunabilir.
+Bu araç yerel sunucuya (127.0.0.1:8789) 600 izinli bir token ile bağlanır; kasa
+kilitliyse "kasa kilitli" hatası verir ve SIR DÖNDÜRMEZ. Açmak için panelden
+master parolanı gir: http://127.0.0.1:8789
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+SUNUCU = "http://127.0.0.1:8789"
+TOKEN_DOSYA = Path.home() / ".config/keypaste/arac.token"
+
+
+def token() -> str:
+    try:
+        return TOKEN_DOSYA.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def cagir(yol: str) -> dict:
+    istek = urllib.request.Request(SUNUCU + yol, headers={"X-KeyPaste-Token": token()})
+    try:
+        with urllib.request.urlopen(istek, timeout=10) as y:
+            return json.loads(y.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code == 423:
+            sys.exit(f"🔒 kasa kilitli — panelden master parola ile aç: {SUNUCU}")
+        if e.code == 403:
+            sys.exit("⚠ yerel araç yetkisi yok (arac.token) — KeyPaste servisini yeniden başlat")
+        sys.exit(f"⚠ sunucu hatası: HTTP {e.code}")
+    except Exception as e:
+        sys.exit(f"⚠ KeyPaste sunucusuna ulaşılamadı ({e})\n   panel: {SUNUCU} (servis çalışıyor mu?)")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="keypaste-al", add_help=True)
+    ap.add_argument("hizmet", nargs="?")
+    ap.add_argument("--alan", help="yalnız bu alanı bas (script dostu)")
+    ap.add_argument("--json", action="store_true", dest="json_cikti")
+    ap.add_argument("--liste", action="store_true")
+    a = ap.parse_args()
+
+    if a.liste or not a.hizmet:
+        d = cagir("/api/hizmetler")
+        kayitli = [h["anahtar"] for h in d.get("hizmetler", []) if h.get("kayitli")]
+        print("Kayıtlı hizmetler: " + (", ".join(kayitli) or "—"))
+        print(f"Sunucu: {SUNUCU} · kasa: {d.get('surum', '?')}")
+        return
+
+    r = cagir(f"/api/al/{a.hizmet}")
+    if not r.get("ok"):
+        sys.exit(f"⚠ {r.get('hata', 'okunamadı')}")
+    alanlar = r["alanlar"]
+
+    if a.alan:
+        if a.alan not in alanlar:
+            sys.exit(f"⚠ '{a.alan}' alanı yok. Mevcut: {', '.join(alanlar)}")
+        print(alanlar[a.alan], end="")
+        return
+    if a.json_cikti:
+        print(json.dumps(alanlar, ensure_ascii=False))
+        return
+    for ad, deger in alanlar.items():
+        print(f"{ad.upper()}={deger}")
+
+
+if __name__ == "__main__":
+    main()

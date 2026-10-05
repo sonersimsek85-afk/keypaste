@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+anahtarlar.json
+*.tmp
+.env
+.env.*
+venv/
+*.log
+yedek-*/

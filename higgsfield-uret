@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""higgsfield-uret — Higgsfield resmî API köprüsü (bulut video/görsel üretimi).
+
+Anahtar dosyası (kullanıcı kendi eliyle oluşturur, sohbete YAZILMAZ):
+    ~/.config/higgsfield/api-key   → tek satır:  <KEY_ID>:<SECRET>     (chmod 600)
+
+Kullanım:
+    higgsfield-uret modeller
+    higgsfield-uret i2v <foto> "<ingilizce prompt>" [--model seedance-2.0] [--sure 5] [--en 720p]
+    higgsfield-uret t2v "<ingilizce prompt>" [--model kling-3.0] [--sure 5] [--en 720p]
+    higgsfield-uret motion <kaynak-video> <referans-foto>       # Genjutsu hareket aktarımı
+    higgsfield-uret ham --uc "<endpoint yolu>" --govde '<json>'  # serbest istek
+    higgsfield-uret durum <request_id>
+
+Örnek:
+    higgsfield-uret i2v ~/foto.jpg "camera slowly pushes in, gentle breeze, cinematic"
+"""
+from __future__ import annotations
+import argparse, json, mimetypes, os, sys, time, urllib.error, urllib.request, uuid
+from pathlib import Path
+
+API = "https://api.higgsfield.ai"
+ANAHTAR = Path.home() / ".config" / "higgsfield" / "api-key"
+CIKTI = Path.home() / "Videolar" / "higgsfield"
+
+# Model kısa adı → endpoint yolu (konsoldan doğrulanabilir; --uc ile serbest geçilebilir)
+UC = {
+    "seedance-2.5": "bytedance/seedance-2.5/image-to-video",
+    "seedance-2.0": "bytedance/seedance-2.0/image-to-video",
+    "kling-3.0":    "kling/kling-3.0/image-to-video",
+    "kling-2.6":    "kling/kling-2.6/image-to-video",
+    "ltx-2.5-fast": "lightricks/ltx-2.5-fast/image-to-video",
+    "wan-3.0":      "wan/wan-3.0/image-to-video",
+    "wan-2.7":      "wan/wan-2.7/image-to-video",
+    "pixverse-6":   "pixverse/pixverse-6/image-to-video",
+    "minimax-h3":   "minimax/minimax-h3/image-to-video",
+}
+UC_T2V = {
+    "seedance-2.0": "bytedance/seedance-2.0/text-to-video",
+    "kling-3.0":    "kling/kling-3.0/text-to-video",
+    "wan-3.0":      "wan/wan-3.0/text-to-video",
+    "ltx-2.5-fast": "lightricks/ltx-2.5-fast/text-to-video",
+}
+GENJUTSU = "higgsfield/genjutsu/motion-transfer/v1.0"
+
+
+def anahtar_oku() -> str:
+    # 1) KeyBox kasası (panelden girilen anahtarlar)
+    import subprocess
+    try:
+        c = subprocess.run(["keypaste-al", "higgsfield", "--alan", "key_id"], capture_output=True, text=True, timeout=15)
+        s = subprocess.run(["keypaste-al", "higgsfield", "--alan", "secret"], capture_output=True, text=True, timeout=15)
+        if c.returncode == 0 and s.returncode == 0 and c.stdout.strip() and s.stdout.strip():
+            return f"{c.stdout.strip()}:{s.stdout.strip()}"
+    except Exception:
+        pass
+    # 2) eski dosya yolu (yedek)
+    if not ANAHTAR.exists():
+        sys.exit(f"⚠ anahtar yok: {ANAHTAR}\n"
+                 "  Oluştur: mkdir -p ~/.config/higgsfield && nano ~/.config/higgsfield/api-key\n"
+                 "  İçerik: <KEY_ID>:<SECRET>   (tek satır)  →  chmod 600 ~/.config/higgsfield/api-key")
+    ham = ANAHTAR.read_text().strip()
+    if ":" not in ham:
+        sys.exit("⚠ anahtar biçimi hatalı — 'KEY_ID:SECRET' olmalı")
+    return ham
+
+
+def istek(yol: str, veri=None, yontem="POST", ek_baslik=None):
+    baslik = {"Authorization": f"Key {anahtar_oku()}", "Content-Type": "application/json"}
+    if ek_baslik:
+        baslik.update(ek_baslik)
+    govde = json.dumps(veri).encode() if veri is not None else None
+    r = urllib.request.Request(API + yol, data=govde, headers=baslik, method=yontem)
+    try:
+        with urllib.request.urlopen(r, timeout=120) as y:
+            return json.loads(y.read().decode() or "{}")
+    except urllib.error.HTTPError as e:
+        hata = e.read().decode()[:400]
+        sys.exit(f"✗ HTTP {e.code}: {hata}")
+
+
+def dosya_yukle(yol: str) -> str:
+    """Yerel dosyayı presigned URL ile yükler, public_url döner."""
+    p = Path(yol)
+    if not p.exists():
+        sys.exit(f"dosya yok: {yol}")
+    ct = mimetypes.guess_type(p.name)[0] or "image/jpeg"
+    yuk = istek("/files/generate-upload-url", {"content_type": ct})
+    baslik = dict(yuk.get("upload_headers") or {})
+    if "Content-Type" not in baslik:
+        baslik["Content-Type"] = ct
+    r = urllib.request.Request(yuk["upload_url"], data=p.read_bytes(), headers=baslik, method="PUT")
+    with urllib.request.urlopen(r, timeout=600) as y:
+        y.read()
+    print(f"▸ yüklendi: {p.name} → {yuk['public_url']}")
+    return yuk["public_url"]
+
+
+def bekle(status_url: str, aralik=10, azami=3600) -> dict:
+    t0 = time.time()
+    while True:
+        d = istek(status_url, None, "GET")
+        durum = (d.get("status") or "").lower()
+        gecen = int(time.time() - t0)
+        print(f"  … {durum or 'bilinmiyor'} ({gecen} sn)", flush=True)
+        if durum in {"completed", "succeeded", "success", "done", "failed", "error", "canceled", "nsfw"}:
+            return d
+        if gecen > azami:
+            sys.exit("⚠ zaman aşımı — durum:", status_url)
+        time.sleep(aralik)
+
+
+def cikti_indir(d: dict, ad: str) -> None:
+    CIKTI.mkdir(parents=True, exist_ok=True)
+    adaylar = []
+    for anahtar in ("outputs", "output", "results", "result", "videos", "images"):
+        v = d.get(anahtar)
+        if isinstance(v, list):
+            adaylar += [u if isinstance(u, str) else (u.get("url") or u.get("video_url") or u.get("image_url")) for u in v]
+        elif isinstance(v, str):
+            adaylar.append(v)
+        elif isinstance(v, dict):
+            adaylar += [u for u in v.values() if isinstance(u, str) and u.startswith("http")]
+    adaylar = [u for u in adaylar if u and u.startswith("http")]
+    if not adaylar:
+        print("⚠ indirilecek çıktı bulunamadı. Ham yanıt:")
+        print(json.dumps(d, indent=1, ensure_ascii=False)[:1500])
+        return
+    for i, url in enumerate(adaylar, 1):
+        uzanti = os.path.splitext(url.split("?")[0])[1] or ".mp4"
+        hedef = CIKTI / f"{time.strftime('%Y%m%d-%H%M%S')}-{ad}{'' if i == 1 else f'-{i}'}{uzanti}"
+        try:
+            with urllib.request.urlopen(url, timeout=600) as y, open(hedef, "wb") as f:
+                while True:
+                    parca = y.read(1 << 20)
+                    if not parca:
+                        break
+                    f.write(parca)
+            print(f"✓ indirildi: {hedef}")
+        except Exception as e:
+            print(f"⚠ indirilemedi ({url}): {e}")
+
+
+def gonder_ve_bekle(uc: str, govde: dict, ad: str) -> None:
+    print(f"▸ gönderiliyor: {uc}")
+    y = istek("/" + uc, govde, "POST", {"Idempotency-Key": str(uuid.uuid4())})
+    rid = y.get("request_id")
+    print(f"  istek: {rid} · durum: {y.get('status')}")
+    surl = y.get("status_url") or f"{API}/requests/{rid}/status"
+    sonuc = bekle(surl)
+    print(f"  son durum: {sonuc.get('status')}")
+    if (sonuc.get("status") or "").lower() in {"failed", "error", "canceled", "nsfw"}:
+        print(json.dumps(sonuc, indent=1, ensure_ascii=False)[:1200]); return
+    cikti_indir(sonuc, ad)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="higgsfield-uret", description="Higgsfield API köprüsü")
+    ap.add_argument("komut", choices=["modeller", "i2v", "t2v", "motion", "ham", "durum"])
+    ap.add_argument("arg1", nargs="?", help="foto / prompt / request_id")
+    ap.add_argument("arg2", nargs="?", help="prompt (i2v) veya referans foto (motion)")
+    ap.add_argument("--model", default="seedance-2.0")
+    ap.add_argument("--sure", type=int, default=5)
+    ap.add_argument("--en", default="720p")
+    ap.add_argument("--oran", default="16:9")
+    ap.add_argument("--ses", action="store_true", help="ses üret (destekleyen modeller)")
+    ap.add_argument("--uc", help="serbest endpoint yolu")
+    ap.add_argument("--govde", help="serbest JSON gövde")
+    ap.add_argument("--ad", default="higgsfield")
+    a = ap.parse_args()
+
+    if a.komut == "modeller":
+        print("i2v modelleri:"); print("  " + "\n  ".join(sorted(UC)))
+        print("t2v modelleri:"); print("  " + "\n  ".join(sorted(UC_T2V)))
+        print(f"motion transfer: genjutsu  ({GENJUTSU})")
+        return
+
+    if a.komut == "i2v":
+        if not a.arg1 or not a.arg2:
+            sys.exit('kullanım: higgsfield-uret i2v <foto> "<prompt>" [--model ...]')
+        uc = UC.get(a.model) or a.model
+        url = dosya_yukle(a.arg1)
+        gonder_ve_bekle(uc, {"prompt": a.arg2, "image_url": url, "image_urls": [url],
+                             "duration": a.sure, "resolution": a.en, "aspect_ratio": a.oran,
+                             **({"generate_audio": True} if a.ses else {})}, a.ad)
+        return
+
+    if a.komut == "t2v":
+        if not a.arg1:
+            sys.exit('kullanım: higgsfield-uret t2v "<prompt>" [--model ...]')
+        uc = UC_T2V.get(a.model) or a.model
+        gonder_ve_bekle(uc, {"prompt": a.arg1, "duration": a.sure, "resolution": a.en,
+                             "aspect_ratio": a.oran, **({"generate_audio": True} if a.ses else {})}, a.ad)
+        return
+
+    if a.komut == "motion":
+        if not a.arg1 or not a.arg2:
+            sys.exit("kullanım: higgsfield-uret motion <kaynak-video> <referans-foto>")
+        vurl = dosya_yukle(a.arg1); iurl = dosya_yukle(a.arg2)
+        gonder_ve_bekle(GENJUTSU, {"video_url": vurl, "image_urls": [iurl]}, a.ad)
+        return
+
+    if a.komut == "ham":
+        if not a.uc or not a.govde:
+            sys.exit("kullanım: higgsfield-uret ham --uc '<yol>' --govde '<json>'")
+        gonder_ve_bekle(a.uc, json.loads(a.govde), a.ad)
+        return
+
+    if a.komut == "durum":
+        if not a.arg1:
+            sys.exit("kullanım: higgsfield-uret durum <request_id>")
+        d = istek(f"/requests/{a.arg1}/status", None, "GET")
+        print(json.dumps(d, indent=1, ensure_ascii=False)[:1500])
+        return
+
+
+if __name__ == "__main__":
+    main()
