@@ -14,6 +14,34 @@
         --girdi-bg:#0f0f13;--dugme-bg:#1a1a20;--dugme-hover:#20202a;--dugme-yazi:#eae5dd;
         --katman:#17171c;--kilit-perde:rgba(8,8,10,.94);--murekkep-acik:#e5a459;
         --ok-bg:#161a14;--ok-cizgi:#333a2c;--uyari-bg:#1d1a12;--uyari-cizgi:#453d28}
+  /* ---- alternatif temalar: yalnız bu jetonlar değişir ---- */
+  html[data-tema="gece"]{--bg:#080d11;--kart:#0e151b;--kart-son:#0b1116;--kart2:#12202a;--cizgi:#22303c;
+        --yazi:#e6eef4;--soluk:#8ba0ae;--vurgu:#c9a227;--yesil:#6f9a7f;--sari:#c9a227;
+        --izgara:rgba(140,180,210,.022);--isik:#12242f;--baslik-bg:linear-gradient(180deg,rgba(12,20,26,.94),rgba(8,13,17,.6));
+        --girdi-bg:#0a1218;--dugme-bg:#12202a;--dugme-hover:#182c39;--dugme-yazi:#e6eef4;--katman:#101c24;
+        --kilit-perde:rgba(6,10,13,.94);--murekkep-acik:#dcb84a;--ok-bg:#101d18;--ok-cizgi:#2a4a3c;
+        --uyari-bg:#1d1a12;--uyari-cizgi:#4a4128}
+  html[data-tema="kagit"]{--bg:#ece6da;--kart:#fdfbf7;--kart-son:#f6f1e8;--kart2:#e7e0d2;--cizgi:#c6bca8;
+        --yazi:#1f1b15;--soluk:#57503f;--vurgu:#a8471f;--yesil:#3f6b46;--kirmizi:#9c2f22;--sari:#8a6608;
+        --izgara:rgba(70,45,20,.035);--isik:#ffffff;--baslik-bg:linear-gradient(180deg,#fdfbf7,#f2ece1);
+        --girdi-bg:#ffffff;--dugme-bg:#f3eee2;--dugme-hover:#e8e1d2;--dugme-yazi:#1f1b15;--katman:#fdfbf7;
+        --kilit-perde:rgba(238,233,224,.96);--murekkep-acik:#b9542a;--ok-bg:#eaf0e6;--ok-cizgi:#a9bda6;
+        --uyari-bg:#f6efdc;--uyari-cizgi:#cdb98c}
+  html[data-tema="kagit"] .dugme.ana{color:#fffdf8}
+  html[data-tema="kagit"] .kart.vurgu{box-shadow:0 0 0 1px rgba(168,71,31,.4)}
+  html[data-tema="kagit"] #kilit .kutu{box-shadow:0 22px 70px rgba(90,70,40,.18)}
+  html[data-tema="fume"]{--bg:#0d0b0c;--kart:#171314;--kart-son:#141011;--kart2:#201a1b;--cizgi:#332a2b;
+        --yazi:#f0e8e4;--soluk:#a3908c;--vurgu:#b8443a;--yesil:#7d9a6a;--sari:#c08a4a;
+        --izgara:rgba(255,220,220,.015);--isik:#241a1b;--baslik-bg:linear-gradient(180deg,rgba(24,17,18,.94),rgba(13,11,12,.6));
+        --girdi-bg:#100d0e;--dugme-bg:#1e1819;--dugme-hover:#271f20;--dugme-yazi:#f0e8e4;--katman:#1a1516;
+        --kilit-perde:rgba(10,8,9,.94);--murekkep-acik:#cf5a4c;--ok-bg:#161d16;--ok-cizgi:#354730;
+        --uyari-bg:#221a12;--uyari-cizgi:#4d3a28}
+  html[data-tema="orman"]{--bg:#0a100c;--kart:#111a13;--kart-son:#0e1610;--cizgi:#243024;
+        --yazi:#eef2e8;--soluk:#95a48c;--vurgu:#cdb98c;--yesil:#7ba05b;--sari:#cdb98c;
+        --izgara:rgba(190,220,180,.016);--isik:#16241a;--baslik-bg:linear-gradient(180deg,rgba(17,26,19,.94),rgba(10,16,12,.6));
+        --girdi-bg:#0c130d;--dugme-bg:#17211a;--dugme-hover:#1e2b21;--dugme-yazi:#eef2e8;--katman:#131d15;
+        --kilit-perde:rgba(8,13,10,.94);--murekkep-acik:#dccfa9;--ok-bg:#141f15;--ok-cizgi:#2f4630;
+        --uyari-bg:#1d1b12;--uyari-cizgi:#46402a}
   *{box-sizing:border-box}
   /* zemin: ince ızgara dokusu — düz "yapay zekâ teması" yerine matbaa kâğıdı hissi */
   body{margin:0;color:var(--yazi);
@@ -52,6 +80,25 @@
   .detay[open] summary{color:var(--vurgu)}
   .detay > div{color:var(--soluk);font-size:12.6px;line-height:1.65;margin:8px 0 4px;max-width:74ch}
   .detay .adimlar{margin-top:8px}
+  /* ---- tek kutu (ana akış) ---- */
+  .kahraman{background:linear-gradient(180deg,var(--kart),var(--kart-son));border:1px solid var(--cizgi);
+            border-left:2px solid var(--vurgu);border-radius:4px;padding:22px 20px;margin-bottom:16px}
+  .kahraman h2{margin:0 0 5px;font-size:17px;letter-spacing:.01em}
+  .kahraman .ipucu{color:var(--soluk);font-size:12.6px;margin-bottom:14px}
+  .kahraman input{font-size:14.5px;padding:13px 14px}
+  /* ---- Ek bölümü (kapalı durur) ---- */
+  details.kat{border:1px solid var(--cizgi);border-radius:4px;background:linear-gradient(180deg,var(--kart),var(--kart-son))}
+  details.kat > summary{cursor:pointer;list-style:none;padding:14px 17px;display:flex;align-items:center;
+        justify-content:space-between;gap:12px;font-size:12.4px;letter-spacing:.09em;text-transform:uppercase;
+        color:var(--soluk)}
+  details.kat > summary::-webkit-details-marker{display:none}
+  details.kat > summary::before{content:'+';color:var(--vurgu);font-weight:700;margin-right:2px}
+  details.kat[open] > summary::before{content:'–'}
+  details.kat > summary:hover{color:var(--yazi)}
+  details.kat[open] > summary{color:var(--yazi);border-bottom:1px solid var(--cizgi)}
+  .kat-not{color:var(--soluk);font-size:11.4px;letter-spacing:.02em;text-transform:none}
+  .kat-ic{padding:16px 17px 6px}
+  .kat-ic .altbilgi{margin-top:16px}
   .satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   input[type=text],input[type=password]{flex:1;min-width:200px;background:var(--girdi-bg);border:1px solid var(--cizgi);
         border-radius:3px;color:var(--yazi);padding:10px 12px;font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -129,6 +176,15 @@
   .guc-zayif{color:var(--kirmizi)} .guc-orta{color:var(--sari)} .guc-iyi{color:var(--yesil)}
   body.kilitli main,body.kilitli header .sag{filter:blur(4px);pointer-events:none;user-select:none}
 </style>
+<script>
+/* tema: ?tema=... > kayıtlı seçim > varsayılan (sayfa boyanmadan uygulanır) */
+(function(){
+  var g = new URLSearchParams(location.search).get('tema');
+  var t = g || localStorage.getItem('keypaste-tema') || 'murekkep';
+  document.documentElement.dataset.tema = t;
+  document.documentElement.style.colorScheme = (t === 'kagit') ? 'light' : 'dark';
+})();
+</script>
 </head>
 <body>
 <header>
@@ -153,22 +209,34 @@
       <option value="30">30 dk</option>
       <option value="60">60 dk</option>
     </select>
+    <select id="temaSec" class="dugme" title="Görsel tema">
+      <option value="murekkep">Mürekkep &amp; Bakır</option>
+      <option value="gece">Gece &amp; Pirinç</option>
+      <option value="kagit">Kâğıt</option>
+      <option value="fume">Füme &amp; Kızıl</option>
+      <option value="orman">Orman &amp; Fildişi</option>
+    </select>
     <button class="dugme" id="kilitleBtn">Kilitle</button>
   </div>
 </header>
 <main>
-  <!-- 1) HIZLI EKLE -->
-  <div class="panel">
-    <h3><span class="sayi">01</span>Hızlı ekle</h3>
-    <details class="detay"><summary>Nasıl çalışır?</summary><div>Anahtarı yapıştırman yeterli — biçiminden hangi servis olduğunu kendisi bulur ve tek tık kaydet kutusu çıkar (<b>Enter</b> da kaydeder). İki parçalı anahtarlarda (Key ID:Secret) ikisini <code>:</code> ile birlikte yapıştır.</div></details>
+  <!-- TEK KUTU: ana akış -->
+  <div class="kahraman">
+    <h2>Anahtarını yapıştır, gerisini bırak</h2>
+    <div class="ipucu">Biçiminden hangi servis olduğunu anlar ve oraya kaydeder.</div>
     <div class="satir">
-      <input type="password" id="hizli" placeholder="sk-… / AIza… / gsk_… / keyid:secret" autocomplete="off" spellcheck="false">
-      <button class="dugme ana" id="taniBtn">Tanı</button>
+      <input type="password" id="hizli" placeholder="API anahtarını buraya yapıştır" autocomplete="off" spellcheck="false">
+      <button class="dugme ana" id="taniBtn">Kaydet</button>
     </div>
     <div id="hedef"></div>
     <div class="adaylar" id="adaylar"></div>
     <div class="sonuc" id="hizliSonuc"></div>
   </div>
+
+  <!-- EK: diğer her şey burada, kapalı durur -->
+  <details class="kat" id="ekKat">
+    <summary>Ek <span class="kat-not">tüm servisler · anahtar tarama · ayrıntılar</span></summary>
+    <div class="kat-ic">
 
   <!-- 2) .ENV TARAMA -->
   <div class="panel">
@@ -191,6 +259,8 @@
   <div id="liste"></div>
   <div class="altbilgi">KeyPaste v0.3.1 · <b>Argon2id + AES-256-GCM</b> şifreli kasa · 127.0.0.1:8789
     <details class="detay"><summary>Ayrıntı</summary><div>Araçlar anahtarı <code>keypaste-al &lt;hizmet&gt;</code> ile okur · katalog: <span id="katalogSayi"></span></div></details></div>
+    </div>
+  </details>
 </main>
 
 <!-- kilit ekranı -->
@@ -370,6 +440,17 @@ el('kilitSure').onchange = async e => {
         body: JSON.stringify({dk: +e.target.value})});
   sayacBasla();
 };
+/* --- tema --- */
+function temaUygula(ad){
+  if (!['murekkep','gece','kagit','fume','orman'].includes(ad)) ad = 'murekkep';
+  document.documentElement.dataset.tema = ad;
+  document.documentElement.style.colorScheme = (ad === 'kagit') ? 'light' : 'dark';
+  try { localStorage.setItem('keypaste-tema', ad); } catch(e){}
+  const s = el('temaSec'); if (s && s.value !== ad) s.value = ad;
+}
+el('temaSec').onchange = e => temaUygula(e.target.value);
+temaUygula(document.documentElement.dataset.tema || 'murekkep');
+
 el('sifirlaBag').onclick = () => {
   const k = el('sifirlaKutu');
   k.style.display = k.style.display === 'none' ? 'block' : 'none';
@@ -385,11 +466,12 @@ el('sifirlaBtn').onclick = async () => {
 
 /* --- hızlı ekle --- */
 function kartaGit(anahtar){
+  const ek = el('ekKat'); if (ek && !ek.open) ek.open = true;   /* Ek kapalıysa önce aç */
   const k = el('k-' + anahtar);
   if (!k) return;
-  k.scrollIntoView({behavior:'smooth', block:'center'});
-  k.classList.add('vurgu'); setTimeout(() => k.classList.remove('vurgu'), 2200);
-  const i = k.querySelector('input[data-alan]'); if (i) setTimeout(() => i.focus(), 350);
+  setTimeout(() => k.scrollIntoView({behavior:'smooth', block:'center'}), 80);
+  k.classList.add('vurgu'); setTimeout(() => k.classList.remove('vurgu'), 2400);
+  const i = k.querySelector('input[data-alan]'); if (i) setTimeout(() => i.focus(), 450);
 }
 
 function hedefCiz(adaylar, deger){
@@ -432,7 +514,21 @@ async function taniCalistir(){
   hedefCiz(t.adaylar || [], deger);
 }
 
-el('taniBtn').onclick = () => taniCalistir();
+/* ana düğme: bul + kaydet — tek aday ve güven yüksekse doğrudan kaydeder */
+el('taniBtn').onclick = async () => {
+  const deger = el('hizli').value.trim(), sonuc = el('hizliSonuc');
+  if (!deger){ sonuc.className='sonuc hata'; sonuc.textContent='✗ önce anahtarı yapıştır'; return; }
+  sonuc.className='sonuc'; sonuc.textContent='…';
+  const t = await (await api('/api/tani', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({deger})})).json();
+  const a = t.adaylar || [];
+  if (a.length === 1 && a[0].guven === 'yüksek'){
+    el('hedef').innerHTML=''; el('adaylar').innerHTML=''; sonuc.textContent='';
+    await hizliKaydet(a[0].anahtar, deger); return;                 /* tek tıkla bitti */
+  }
+  sonuc.textContent = a.length ? '' : (t.not || 'tanınamadı — Ek bölümünden servisi elle seç');
+  hedefCiz(a, deger);
+};
 /* yapıştırınca kendiliğinden tanısın — "Tanı" düğmesine basmak gerekmesin */
 el('hizli').addEventListener('input', () => { clearTimeout(hizliZz); hizliZz = setTimeout(taniCalistir, 260); });
 el('hizli').addEventListener('paste', () => setTimeout(taniCalistir, 60));
@@ -440,7 +536,7 @@ el('hizli').addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   e.preventDefault();
   const b = el('hedef').querySelector('[data-kaydet]');
-  if (b) b.click(); else taniCalistir();
+  if (b) b.click(); else el('taniBtn').click();
 });
 
 /* --- .env tarama --- */

@@ -182,6 +182,34 @@ def test_tanima_bilinmeyen_degeri_bos_dondurur(istemci):
     assert d["adaylar"] == [] and d["not"]
 
 
+def test_panel_tek_kutu_ve_ek_bolumu(istemci):
+    """Ana akış tek kutucuk olmalı; diğer her şey kapalı duran 'Ek' bölümünde."""
+    c, kasa = istemci
+    kur(c, kasa)
+    html = c.get("/").text
+    assert 'class="kahraman"' in html and 'id="hizli"' in html
+    assert 'API anahtarını buraya yapıştır' in html
+    assert 'id="ekKat"' in html
+    assert 'class="kat"' in html and 'class="kat-ic"' in html
+    assert 'id="ekKat" open' not in html          # varsayılan: kapalı
+    # katalog, tarama ve arama artık Ek'in içinde olmalı (kahraman bloğundan sonra gelir)
+    assert html.index('id="ekKat"') < html.index('id="liste"')
+    assert html.index('id="ekKat"') < html.index('id="ara"')
+
+
+def test_panel_bes_tema_ve_secici_icerir(istemci):
+    """Panelde tema seçici + 5 temanın jeton blokları + kalıcı seçim olmalı."""
+    c, kasa = istemci
+    kur(c, kasa)
+    html = c.get("/").text
+    assert 'id="temaSec"' in html and "temaUygula" in html
+    for t in ["murekkep", "gece", "kagit", "fume", "orman"]:
+        assert f'value="{t}"' in html, t
+    for t in ["gece", "kagit", "fume", "orman"]:
+        assert f'data-tema="{t}"' in html, t
+    assert "keypaste-tema" in html          # seçim tarayıcıda hatırlanır
+
+
 def test_panel_hedef_kutusu_ve_otomatik_tanima_icerir(istemci):
     """Panelde: en üstte tek tık kaydet kutusu + yapıştırınca kendiliğinden tanıma."""
     c, kasa = istemci
