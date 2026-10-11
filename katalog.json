@@ -553,6 +553,95 @@
         "tip": "yok"
       },
       "maliyet": "—"
+    },
+    {
+      "anahtar": "huggingface",
+      "etiket": "Hugging Face",
+      "kategoriler": [
+        "yapay zeka",
+        "model indirme",
+        "hesap"
+      ],
+      "eslesme": [
+        "huggingface",
+        "hugging face",
+        "hf",
+        "hf token",
+        "access token",
+        "stable audio",
+        "yue2",
+        "diffrhythm",
+        "model indirme"
+      ],
+      "alanlar": [
+        {
+          "ad": "api_token",
+          "etiket": "Access Token"
+        }
+      ],
+      "baglanti": "https://huggingface.co/settings/tokens",
+      "adimlar": [
+        "Sag ustten profiline gir → Settings → Access Tokens",
+        "New token → 'Read' yetkisini sec → olustur",
+        "Cikan hf_... dizesini buraya yapistir (bir daha gostermene gerek kalmaz)"
+      ],
+      "dogrulama": {
+        "tip": "http",
+        "yontem": "GET",
+        "url": "https://huggingface.co/api/whoami-v2",
+        "basliklar": {
+          "Authorization": "Bearer {api_token}"
+        }
+      },
+      "maliyet": "Ucretsiz",
+      "modeller": [],
+      "desen": [
+        "^hf_[A-Za-z0-9]{20,}$"
+      ]
+    },
+    {
+      "anahtar": "github",
+      "etiket": "GitHub",
+      "kategoriler": [
+        "kod",
+        "depo",
+        "yedek"
+      ],
+      "eslesme": [
+        "github",
+        "git",
+        "gh",
+        "pat",
+        "personal access token",
+        "depo",
+        "yedek"
+      ],
+      "alanlar": [
+        {
+          "ad": "api_token",
+          "etiket": "Personal Access Token"
+        }
+      ],
+      "baglanti": "https://github.com/settings/tokens",
+      "adimlar": [
+        "github.com/settings/tokens/new (classic) sayfasina gir",
+        "Not: 'Lilit yedek' · Expiration: 90 gun veya No expiration · Scope: repo + workflow",
+        "Generate token → cikan ghp_... dizesini buraya yapistir (bir daha gostermene gerek kalmaz)"
+      ],
+      "dogrulama": {
+        "tip": "http",
+        "yontem": "GET",
+        "url": "https://api.github.com/user",
+        "basliklar": {
+          "Authorization": "Bearer {api_token}"
+        }
+      },
+      "maliyet": "Ucretsiz",
+      "modeller": [],
+      "desen": [
+        "^ghp_[A-Za-z0-9]{30,}$",
+        "^github_pat_[A-Za-z0-9_]{20,}$"
+      ]
     }
   ],
   "ortam_esleme": {
