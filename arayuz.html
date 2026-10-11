@@ -33,6 +33,9 @@
         padding:7px 13px;font-size:13px;cursor:pointer}
   .aday.dusuk{background:#241f12;border-color:#4a3f2c;color:var(--sari)}
   .aday:hover{filter:brightness(1.25)}
+  .hedef-kutu{background:#12261a;border:1px solid #2c4a35;border-radius:10px;padding:10px 12px;margin-top:10px}
+  .hedef-ust{font-size:13.4px;color:var(--yesil);margin-bottom:8px}
+  .hedef-alt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .tarama-liste{max-height:250px;overflow:auto;margin-top:10px;border-top:1px solid var(--cizgi);padding-top:8px}
   .bulgu{display:flex;gap:10px;align-items:center;padding:6px 2px;font-size:13px;border-bottom:1px dashed #222a36}
   .bulgu .yol{color:var(--soluk);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -93,11 +96,12 @@
   <!-- 1) HIZLI EKLE -->
   <div class="panel">
     <h3>⚡ Hızlı ekle — anahtarı yapıştır, gerisini bırak</h3>
-    <div class="ipucu">Anahtarın biçiminden hangi servis olduğunu <b>kendisi bulur</b>. İki parçalı anahtarlar (Key ID:Secret) için ikisini <code>:</code> ile birlikte yapıştır.</div>
+    <div class="ipucu">Anahtarı <b>yapıştırman yeterli</b> — biçiminden hangi servis olduğunu kendisi bulur ve en üstte tek tık kaydet kutusu çıkar (<b>Enter</b> ile de kaydeder). İki parçalı anahtarlar (Key ID:Secret) için ikisini <code>:</code> ile birlikte yapıştır.</div>
     <div class="satir">
       <input type="password" id="hizli" placeholder="sk-… / AIza… / gsk_… / keyid:secret" autocomplete="off" spellcheck="false">
       <button class="dugme ana" id="taniBtn">Tanı</button>
     </div>
+    <div id="hedef"></div>
     <div class="adaylar" id="adaylar"></div>
     <div class="sonuc" id="hizliSonuc"></div>
   </div>
@@ -121,7 +125,7 @@
   </div>
 
   <div id="liste"></div>
-  <div class="altbilgi">KeyPaste v0.3 · yerel panel 127.0.0.1:8789 · katalog: <span id="katalogSayi"></span> ·
+  <div class="altbilgi">KeyPaste v0.3.1 · yerel panel 127.0.0.1:8789 · katalog: <span id="katalogSayi"></span> ·
     kasa <b>Argon2id + AES-256-GCM</b> ile şifreli · araçlar anahtarı <code>keypaste-al &lt;hizmet&gt;</code> ile okur</div>
 </main>
 
@@ -178,14 +182,31 @@ function kartHtml(h){
     </div><div class="sonuc"></div></div>`;
 }
 
+/* Arama puanı: model adı > tam eşleşme > ad benzerliği > hizmet adı > kategori */
+function puanla(h, q){
+  if (!q) return 0;
+  let p = 0;
+  if ((h.modeller || []).some(m => m.toLowerCase().includes(q))) p = Math.max(p, 100);
+  if ((h.eslesme || []).some(x => x.toLowerCase() === q)) p = Math.max(p, 95);
+  if ((h.eslesme || []).some(x => x.toLowerCase().includes(q) || q.includes(x.toLowerCase()))) p = Math.max(p, 80);
+  if (h.etiket.toLowerCase().includes(q) || h.anahtar.includes(q)) p = Math.max(p, 70);
+  if ((h.kategoriler || []).some(k => k.toLowerCase().includes(q))) p = Math.max(p, 50);
+  return p;
+}
+
 function ciz(){
   const q = SORGU.toLowerCase();
-  const gorunen = HIZMETLER.filter(h => !q || h.etiket.toLowerCase().includes(q)
-      || (h.modeller || []).some(m => m.toLowerCase().includes(q))
-      || (h.kategoriler || []).some(k => k.toLowerCase().includes(q)) || h.anahtar.includes(q));
+  let gorunen = HIZMETLER.filter(h => !q || puanla(h, q) > 0);
+  if (q) gorunen = gorunen.slice().sort((a, b) => puanla(b, q) - puanla(a, q));
   el('liste').innerHTML = gorunen.length ? gorunen.map(kartHtml).join('')
       : '<div class="panel">Eşleşen hizmet yok — "Özel / listede olmayan servis" kartından serbest kayıt yapabilirsin.</div>';
   el('liste').querySelectorAll('button[data-islem]').forEach(b => b.onclick = () => islem(b));
+  /* arama yapıldıysa en iyi eşleşmeyi kendiliğinden göster */
+  if (q && gorunen.length){
+    const k = el('k-' + gorunen[0].anahtar);
+    if (k){ k.scrollIntoView({behavior:'smooth', block:'center'});
+            k.classList.add('vurgu'); setTimeout(() => k.classList.remove('vurgu'), 2200); }
+  }
 }
 
 async function veriYukle(){
@@ -297,24 +318,64 @@ el('sifirlaBtn').onclick = async () => {
 };
 
 /* --- hızlı ekle --- */
-el('taniBtn').onclick = async () => {
+function kartaGit(anahtar){
+  const k = el('k-' + anahtar);
+  if (!k) return;
+  k.scrollIntoView({behavior:'smooth', block:'center'});
+  k.classList.add('vurgu'); setTimeout(() => k.classList.remove('vurgu'), 2200);
+  const i = k.querySelector('input[data-alan]'); if (i) setTimeout(() => i.focus(), 350);
+}
+
+function hedefCiz(adaylar, deger){
+  const k = el('hedef');
+  if (!adaylar.length){ k.innerHTML=''; el('adaylar').innerHTML=''; return; }
+  const en = adaylar[0], diger = adaylar.slice(1);
+  k.innerHTML = `<div class="hedef-kutu">
+      <div class="hedef-ust">🎯 Bu anahtar <b>${en.etiket}</b> servisine ait görünüyor
+        <span class="rozet">${en.guven} güven</span></div>
+      <div class="hedef-alt">
+        <button class="dugme ana" data-kaydet="1">Kaydet</button>
+        <button class="dugme" data-git="1">Kartı göster</button>
+        ${en.baglanti ? `<a class="dugme link" href="${en.baglanti}" target="_blank" rel="noopener">🔗 Anahtarı al</a>` : ''}
+      </div></div>`;
+  k.querySelector('[data-kaydet]').onclick = () => hizliKaydet(en.anahtar, deger);
+  k.querySelector('[data-git]').onclick = () => kartaGit(en.anahtar);
+  el('adaylar').innerHTML = diger.map(a =>
+    `<span class="aday ${a.guven === 'yüksek' ? '' : 'dusuk'}" data-h="${a.anahtar}">${a.etiket} · ${a.guven} güven</span>`).join('');
+  el('adaylar').querySelectorAll('.aday').forEach(x => x.onclick = () => hizliKaydet(x.dataset.h, deger));
+}
+
+async function hizliKaydet(hizmet, deger){
+  const sonuc = el('hizliSonuc');
+  sonuc.className='sonuc'; sonuc.textContent='kaydediliyor…';
+  const r = await (await api('/api/hizli-ekle', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({hizmet, deger})})).json();
+  sonuc.className = 'sonuc ' + (r.ok ? 'ok' : 'hata');
+  sonuc.textContent = (r.ok ? '✓ ' : '✗ ') + (r.mesaj || r.hata || '');
+  if (r.ok){ el('hizli').value=''; el('adaylar').innerHTML=''; el('hedef').innerHTML=''; setTimeout(veriYukle, 500); }
+}
+
+let hizliZz;
+async function taniCalistir(){
   const deger = el('hizli').value.trim(), sonuc = el('hizliSonuc');
-  if (!deger){ sonuc.className='sonuc hata'; sonuc.textContent='✗ önce anahtarı yapıştır'; return; }
-  sonuc.className='sonuc'; sonuc.textContent='…'; el('adaylar').innerHTML='';
+  if (!deger){ el('adaylar').innerHTML=''; el('hedef').innerHTML=''; sonuc.textContent=''; return; }
+  sonuc.className='sonuc'; sonuc.textContent='…';
   const t = await (await api('/api/tani', {method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({deger})})).json();
   sonuc.textContent = t.not || '';
-  el('adaylar').innerHTML = (t.adaylar || []).map(a =>
-    `<span class="aday ${a.guven === 'yüksek' ? '' : 'dusuk'}" data-h="${a.anahtar}">${a.etiket} · ${a.guven} güven</span>`).join('');
-  el('adaylar').querySelectorAll('.aday').forEach(x => x.onclick = async () => {
-    sonuc.className='sonuc'; sonuc.textContent='kaydediliyor…';
-    const r = await (await api('/api/hizli-ekle', {method:'POST', headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({hizmet: x.dataset.h, deger})})).json();
-    sonuc.className = 'sonuc ' + (r.ok ? 'ok' : 'hata');
-    sonuc.textContent = (r.ok ? '✓ ' : '✗ ') + (r.mesaj || r.hata || '');
-    if (r.ok){ el('hizli').value=''; el('adaylar').innerHTML=''; setTimeout(veriYukle, 500); }
-  });
-};
+  hedefCiz(t.adaylar || [], deger);
+}
+
+el('taniBtn').onclick = () => taniCalistir();
+/* yapıştırınca kendiliğinden tanısın — "Tanı" düğmesine basmak gerekmesin */
+el('hizli').addEventListener('input', () => { clearTimeout(hizliZz); hizliZz = setTimeout(taniCalistir, 260); });
+el('hizli').addEventListener('paste', () => setTimeout(taniCalistir, 60));
+el('hizli').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const b = el('hedef').querySelector('[data-kaydet]');
+  if (b) b.click(); else taniCalistir();
+});
 
 /* --- .env tarama --- */
 el('taraBtn').onclick = async () => {

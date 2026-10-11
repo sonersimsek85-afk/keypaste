@@ -146,3 +146,48 @@ def test_parola_degistirme_api(istemci):
     c.post("/api/kasa/kilitle")
     assert c.post("/api/kasa/ac", json={"parola": PAROLA}).json()["ok"] is False
     assert c.post("/api/kasa/ac", json={"parola": "yeni-api-parola-9"}).json()["ok"] is True
+
+
+# ---------- panel UX: otomatik tanıma + arama sıralaması ----------
+
+def test_hizmetler_eslesme_alanini_dondurur(istemci):
+    """Arama sıralaması tarayıcıda yapıldığı için eşleşme anahtarları API'de olmalı."""
+    c, kasa = istemci
+    kur(c, kasa)
+    d = c.get("/api/hizmetler").json()
+    gh = [h for h in d["hizmetler"] if h["anahtar"] == "github"]
+    assert gh, "github katalogda yok"
+    assert gh[0]["eslesme"], "eslesme alanı boş döndü"
+
+
+@pytest.mark.parametrize("deger,beklenen", [
+    ("ghp_" + "A" * 36, "github"),
+    ("hf_" + "B" * 25, "huggingface"),
+    ("sk-" + "C" * 32, "openai"),
+])
+def test_tanima_ayirt_edici_onekte_yuksek_guven(istemci, deger, beklenen):
+    """Servise özgü önek (ghp_/hf_/sk-) → aday ilk sırada ve 'yüksek' güven."""
+    c, kasa = istemci
+    kur(c, kasa)
+    d = c.post("/api/tani", json={"deger": deger}).json()
+    assert d["adaylar"], d
+    assert d["adaylar"][0]["anahtar"] == beklenen, d["adaylar"]
+    assert d["adaylar"][0]["guven"] == "yüksek", d["adaylar"]
+
+
+def test_tanima_bilinmeyen_degeri_bos_dondurur(istemci):
+    c, kasa = istemci
+    kur(c, kasa)
+    d = c.post("/api/tani", json={"deger": "bu-bir-anahtar-bicimi-degil"}).json()
+    assert d["adaylar"] == [] and d["not"]
+
+
+def test_panel_hedef_kutusu_ve_otomatik_tanima_icerir(istemci):
+    """Panelde: en üstte tek tık kaydet kutusu + yapıştırınca kendiliğinden tanıma."""
+    c, kasa = istemci
+    kur(c, kasa)
+    html = c.get("/").text
+    assert 'id="hedef"' in html
+    assert "hedef-kutu" in html
+    assert "taniCalistir" in html
+    assert "kartaGit" in html

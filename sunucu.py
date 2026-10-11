@@ -23,7 +23,7 @@ KATALOG = KOK / "katalog.json"
 DEPO = Path.home() / ".config/keypaste/anahtarlar.json"
 # Şifreli kasa (v0.3). KEYPASTE_DIZIN ile test/çoklu kurulum için dizin değiştirilebilir.
 KASA = Kasa(dizin=os.environ.get("KEYPASTE_DIZIN"))
-SURUM = "0.3.0"
+SURUM = "0.3.1"
 
 # .env taramasında atlanacak dizinler
 ATLA = {"node_modules", ".git", "venv", ".venv", "site-packages", "__pycache__", ".cache", "snap",
@@ -114,6 +114,19 @@ def kaydet_ic(hizmet: str, alanlar: dict) -> tuple[bool, str]:
 
 # ---------------- tanıma ----------------
 
+def _ayirt_edici_onek(desen: str) -> bool:
+    """Desen ayırt edici sabit bir önekle mi başlıyor?
+
+    `^ghp_`, `^hf_`, `^github_pat_`, `^sk-` gibi önekler o servise özgüdür →
+    bu durumda tahmin "yüksek" güven sayılır. Genel karakter sınıfıyla başlayan
+    (`^[A-Za-z0-9]{40}$` gibi) desenler ayırt edici değildir.
+    """
+    if re.match(r"^\^(sk-|sk_|AIza|gsk_|xai-|r8_|sk-or-|sk_car)", desen):
+        return True
+    m = re.match(r"^\^([A-Za-z0-9]{2,}[-_])", desen)   # örn. ^ghp_ / ^hf_ / ^github_pat_
+    return bool(m and len(m.group(1).rstrip("-_")) >= 2)
+
+
 def tani(deger: str) -> dict:
     """Anahtarın biçimine göre servisi tahmin eder (birden çok aday olabilir)."""
     deger = (deger or "").strip().strip('"').strip("'")
@@ -124,7 +137,7 @@ def tani(deger: str) -> dict:
         for desen in h.get("desen", []):
             try:
                 if re.match(desen, deger):
-                    ozel = bool(re.match(r"^\^(sk-|sk_|AIza|gsk_|xai-|r8_|sk-or-|sk_car)", desen))
+                    ozel = _ayirt_edici_onek(desen)
                     iki_parcali = ":" in deger
                     adaylar.append({"anahtar": h["anahtar"], "etiket": h["etiket"],
                                     "guven": "yüksek" if ozel else ("orta" if iki_parcali else "düşük"),
@@ -217,6 +230,7 @@ def api_hizmetler():
             "anahtar": h["anahtar"], "etiket": h["etiket"], "kategoriler": h.get("kategoriler", []),
             "alanlar": h["alanlar"], "baglanti": h.get("baglanti", ""), "adimlar": h.get("adimlar", []),
             "maliyet": h.get("maliyet", ""), "modeller": h.get("modeller", []),
+            "eslesme": h.get("eslesme", []),
             "kayitli": bool(kayit), "onizleme": {a: maskele(v) for a, v in kayit.items()},
             "guncelleme": (d.get(h["anahtar"]) or {}).get("guncelleme", ""),
             "test_var": (h.get("dogrulama") or {}).get("tip", "yok") != "yok",
