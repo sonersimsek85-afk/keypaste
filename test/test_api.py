@@ -182,13 +182,25 @@ def test_tanima_bilinmeyen_degeri_bos_dondurur(istemci):
     assert d["adaylar"] == [] and d["not"]
 
 
+def test_ara_servis_adi_anahtar_sayfasina_yonlendirir(istemci):
+    """Kutuda servis adı yazılınca yönlendirme için bağlantı dönmeli (anahtar sayfası)."""
+    c, kasa = istemci
+    kur(c, kasa)
+    d = c.get("/api/ara?q=kling").json()
+    assert d["sonuclar"], d
+    ilk = d["sonuclar"][0]
+    assert ilk["baglanti"].startswith("http") and ilk["sebep"]
+
+
 def test_panel_tek_kutu_ve_ek_bolumu(istemci):
     """Ana akış tek kutucuk olmalı; diğer her şey kapalı duran 'Ek' bölümünde."""
     c, kasa = istemci
     kur(c, kasa)
     html = c.get("/").text
     assert 'class="kahraman"' in html and 'id="hizli"' in html
-    assert 'API anahtarını buraya yapıştır' in html
+    assert 'Anahtarı yapıştır ya da servis adı yaz' in html
+    # kutu iki işli: anahtar → kaydet, servis adı → anahtar sayfasına yönlendir
+    assert 'anahtarGibiMi' in html and 'yonlendirCiz' in html and 'data-ac' in html
     assert 'id="ekKat"' in html
     assert 'class="kat"' in html and 'class="kat-ic"' in html
     assert 'id="ekKat" open' not in html          # varsayılan: kapalı
