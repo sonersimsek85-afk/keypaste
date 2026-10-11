@@ -6,22 +6,27 @@
 <title>KeyPaste — yerel anahtar kasası</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230b0b0d'/%3E%3Ccircle cx='13' cy='14' r='4.6' fill='none' stroke='%23d9964a' stroke-width='2'/%3E%3Cpath d='M17 14h8M22 14v4M25 14v2.6' stroke='%23eae5dd' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <style>
-  :root{--bg:#0b0b0d;--kart:#141418;--kart2:#1b1b21;--cizgi:#2a2a32;--yazi:#eae5dd;
-        --soluk:#9a948a;--vurgu:#d9964a;--yesil:#8aa06a;--kirmizi:#c4573f;--sari:#c8a24a;
-        --kagit:#f2ede5}
+  /* ---- tema jetonlari: tema değiştirmek için yalnız bu bloğu değiştir ---- */
+  :root{--bg:#0b0b0d;--kart:#141418;--kart-son:#121216;--kart2:#1b1b21;--cizgi:#2a2a32;
+        --yazi:#eae5dd;--soluk:#9a948a;--vurgu:#d9964a;--yesil:#8aa06a;--kirmizi:#c4573f;--sari:#c8a24a;
+        --kagit:#f2ede5;
+        --izgara:rgba(255,255,255,.013);--isik:#191920;--baslik-bg:linear-gradient(180deg,rgba(20,20,24,.92),rgba(11,11,13,.55));
+        --girdi-bg:#0f0f13;--dugme-bg:#1a1a20;--dugme-hover:#20202a;--dugme-yazi:#eae5dd;
+        --katman:#17171c;--kilit-perde:rgba(8,8,10,.94);--murekkep-acik:#e5a459;
+        --ok-bg:#161a14;--ok-cizgi:#333a2c;--uyari-bg:#1d1a12;--uyari-cizgi:#453d28}
   *{box-sizing:border-box}
   /* zemin: ince ızgara dokusu — düz "yapay zekâ teması" yerine matbaa kâğıdı hissi */
   body{margin:0;color:var(--yazi);
        background:
-         radial-gradient(1100px 520px at 50% -12%, #191920 0%, rgba(11,11,13,0) 62%),
-         repeating-linear-gradient(0deg, rgba(255,255,255,.013) 0 1px, rgba(0,0,0,0) 1px 30px),
-         repeating-linear-gradient(90deg, rgba(255,255,255,.013) 0 1px, rgba(0,0,0,0) 1px 30px),
+         radial-gradient(1100px 520px at 50% -12%, var(--isik) 0%, rgba(0,0,0,0) 62%),
+         repeating-linear-gradient(0deg, var(--izgara) 0 1px, rgba(0,0,0,0) 1px 30px),
+         repeating-linear-gradient(90deg, var(--izgara) 0 1px, rgba(0,0,0,0) 1px 30px),
          var(--bg);
        font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
        -webkit-font-smoothing:antialiased}
   header{padding:16px 26px 14px;border-bottom:1px solid var(--cizgi);display:flex;flex-wrap:wrap;gap:14px;
          align-items:center;justify-content:space-between;
-         background:linear-gradient(180deg,rgba(20,20,24,.92),rgba(11,11,13,.55))}
+         background:var(--baslik-bg)}
   .marka{display:flex;align-items:center;gap:11px;min-width:0}
   .marka svg{display:block;flex:none}
   .marka .ad{font-size:16px;font-weight:650;letter-spacing:.14em;text-transform:uppercase}
@@ -31,32 +36,45 @@
   header .alt{color:var(--soluk);font-size:12.5px}
   header .sag{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   main{padding:20px 26px 70px;max-width:1000px;margin:0 auto}
-  .panel{background:linear-gradient(180deg,var(--kart),#121216);border:1px solid var(--cizgi);
+  .panel{background:linear-gradient(180deg,var(--kart),var(--kart-son));border:1px solid var(--cizgi);
          border-radius:4px;padding:15px 17px;margin-bottom:14px}
   .panel h3{margin:0 0 7px;font-size:12.6px;letter-spacing:.09em;text-transform:uppercase;color:var(--yazi)}
   .panel h3 .sayi{color:var(--vurgu);font-variant-numeric:tabular-nums;margin-right:9px;font-weight:600}
   .panel .ipucu{color:var(--soluk);font-size:12.8px;margin-bottom:11px;line-height:1.6}
+  /* katlanır ayrıntı: ekranda az yazı, isteyene tam açıklama */
+  .detay{margin:2px 0 9px}
+  .detay summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:7px;
+                 color:var(--soluk);font-size:11.4px;letter-spacing:.08em;text-transform:uppercase}
+  .detay summary::-webkit-details-marker{display:none}
+  .detay summary:hover{color:var(--yazi)}
+  .detay summary::before{content:'+';color:var(--vurgu);font-weight:700;font-size:12.5px;line-height:1}
+  .detay[open] summary::before{content:'–'}
+  .detay[open] summary{color:var(--vurgu)}
+  .detay > div{color:var(--soluk);font-size:12.6px;line-height:1.65;margin:8px 0 4px;max-width:74ch}
+  .detay .adimlar{margin-top:8px}
   .satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  input[type=text],input[type=password]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var(--cizgi);
+  input[type=text],input[type=password]{flex:1;min-width:200px;background:var(--girdi-bg);border:1px solid var(--cizgi);
         border-radius:3px;color:var(--yazi);padding:10px 12px;font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
         letter-spacing:.01em}
   input:focus{outline:none;border-color:var(--vurgu);box-shadow:0 0 0 1px rgba(217,150,74,.35)}
+  input::placeholder{color:var(--soluk);opacity:.85}
   select.dugme{padding:8px 10px}
-  .dugme{background:#1a1a20;border:1px solid var(--cizgi);color:var(--yazi);border-radius:3px;
+  .dugme{background:var(--dugme-bg);border:1px solid var(--cizgi);color:var(--dugme-yazi);border-radius:3px;
          padding:9px 15px;font-size:11.8px;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;
          text-decoration:none;display:inline-block;transition:border-color .15s,background .15s}
-  .dugme:hover{border-color:#4a4a55;background:#20202a}
+  .dugme:hover{border-color:var(--vurgu);background:var(--dugme-hover)}
   .dugme.ana{background:var(--vurgu);border-color:var(--vurgu);color:#17120c;font-weight:650}
-  .dugme.ana:hover{background:#e5a459;border-color:#e5a459}
+  .dugme.ana:hover{background:var(--murekkep-acik);border-color:var(--murekkep-acik)}
   .dugme.dene{color:var(--sari)} .dugme.sil{color:var(--kirmizi)} .dugme.link{color:var(--vurgu);text-transform:none;letter-spacing:.02em}
+  .dugme.sil:hover{border-color:var(--kirmizi);color:var(--kirmizi)}
   .sonuc{font-size:13px;margin-top:9px;min-height:17px}
   .sonuc.ok{color:var(--yesil)} .sonuc.hata{color:var(--kirmizi)}
   .adaylar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .aday{background:#161a14;border:1px solid #333a2c;color:var(--yesil);border-radius:3px;
+  .aday{background:var(--ok-bg);border:1px solid var(--ok-cizgi);color:var(--yesil);border-radius:3px;
         padding:7px 12px;font-size:12.4px;cursor:pointer;letter-spacing:.02em}
-  .aday.dusuk{background:#1d1a12;border-color:#453d28;color:var(--sari)}
+  .aday.dusuk{background:var(--uyari-bg);border-color:var(--uyari-cizgi);color:var(--sari)}
   .aday:hover{filter:brightness(1.2)}
-  .hedef-kutu{background:#161a14;border:1px solid #333a2c;border-left:2px solid var(--yesil);
+  .hedef-kutu{background:var(--ok-bg);border:1px solid var(--ok-cizgi);border-left:2px solid var(--yesil);
               border-radius:3px;padding:11px 13px;margin-top:10px}
   .hedef-ust{font-size:13.4px;color:var(--yesil);margin-bottom:9px}
   .hedef-alt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -64,13 +82,13 @@
   .bulgu{display:flex;gap:10px;align-items:center;padding:6px 2px;font-size:13px;border-bottom:1px dashed #232329}
   .bulgu .yol{color:var(--soluk);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ara-kutu{position:relative;margin-bottom:14px}
-  #oneriler{position:absolute;z-index:9;left:0;right:0;top:48px;background:#17171c;
+  #oneriler{position:absolute;z-index:9;left:0;right:0;top:48px;background:var(--katman);
             border:1px solid var(--cizgi);border-radius:3px;overflow:hidden;display:none;
             box-shadow:0 16px 40px rgba(0,0,0,.5)}
   #oneriler div{padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:13.6px}
-  #oneriler div:hover{background:#20202a}
+  #oneriler div:hover{background:var(--dugme-hover)}
   #oneriler .sebep{color:var(--soluk);font-size:12.2px;letter-spacing:.02em}
-  .kart{background:linear-gradient(180deg,var(--kart),#121216);border:1px solid var(--cizgi);border-left:2px solid #33333c;
+  .kart{background:linear-gradient(180deg,var(--kart),var(--kart-son));border:1px solid var(--cizgi);border-left:2px solid var(--cizgi);
         border-radius:4px;padding:14px 17px;margin-bottom:11px}
   .kart.bagli{border-left-color:var(--yesil)}
   .kart.vurgu{border-color:var(--vurgu);border-left-color:var(--vurgu);box-shadow:0 0 0 1px rgba(217,150,74,.45)}
@@ -79,7 +97,7 @@
   .etiketler{display:flex;gap:6px;flex-wrap:wrap}
   .rozet{font-size:10.6px;padding:3px 7px;border-radius:2px;border:1px solid var(--cizgi);color:var(--soluk);
          text-transform:uppercase;letter-spacing:.07em}
-  .rozet.ok{color:var(--yesil);border-color:#333a2c;background:#161a14}
+  .rozet.ok{color:var(--yesil);border-color:var(--ok-cizgi);background:var(--ok-bg)}
   .adimlar{color:var(--soluk);font-size:13px;margin:10px 0 11px;padding-left:18px;line-height:1.65}
   .adimlar li::marker{color:var(--vurgu)}
   .maliyet{font-size:12.6px;color:var(--soluk);margin-bottom:11px;letter-spacing:.02em}
@@ -88,17 +106,17 @@
   .alan label{width:120px;color:var(--soluk);font-size:12.4px;letter-spacing:.03em;text-transform:uppercase}
   .altbilgi{color:var(--soluk);font-size:12.2px;text-align:center;margin-top:24px;line-height:1.8;
             border-top:1px solid var(--cizgi);padding-top:14px}
-  code{background:#0f0f13;border:1px solid var(--cizgi);padding:2px 6px;border-radius:2px;font-size:12.2px;
+  code{background:var(--girdi-bg);border:1px solid var(--cizgi);padding:2px 6px;border-radius:2px;font-size:12.2px;
        font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   .nokta{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--soluk);margin-right:7px;
          vertical-align:middle}
   .nokta.acik{background:var(--yesil)}
 
   /* ---- kilit ekranı ---- */
-  #kilit{position:fixed;inset:0;background:rgba(8,8,10,.94);backdrop-filter:blur(4px);z-index:60;
+  #kilit{position:fixed;inset:0;background:var(--kilit-perde);backdrop-filter:blur(4px);z-index:60;
          display:none;align-items:center;justify-content:center;padding:20px}
   #kilit.acik{display:flex}
-  #kilit .kutu{background:linear-gradient(180deg,#17171c,#101014);border:1px solid var(--cizgi);
+  #kilit .kutu{background:linear-gradient(180deg,var(--katman),var(--kart-son));border:1px solid var(--cizgi);
                border-top:2px solid var(--vurgu);border-radius:4px;padding:26px 28px;
                width:100%;max-width:430px;box-shadow:0 22px 70px rgba(0,0,0,.6)}
   #kilit h2{margin:0 0 7px;font-size:17px;letter-spacing:.01em}
@@ -141,8 +159,8 @@
 <main>
   <!-- 1) HIZLI EKLE -->
   <div class="panel">
-    <h3><span class="sayi">01</span>Hızlı ekle — anahtarı yapıştır, gerisini bırak</h3>
-    <div class="ipucu">Anahtarı <b>yapıştırman yeterli</b> — biçiminden hangi servis olduğunu kendisi bulur ve en üstte tek tık kaydet kutusu çıkar (<b>Enter</b> ile de kaydeder). İki parçalı anahtarlar (Key ID:Secret) için ikisini <code>:</code> ile birlikte yapıştır.</div>
+    <h3><span class="sayi">01</span>Hızlı ekle</h3>
+    <details class="detay"><summary>Nasıl çalışır?</summary><div>Anahtarı yapıştırman yeterli — biçiminden hangi servis olduğunu kendisi bulur ve tek tık kaydet kutusu çıkar (<b>Enter</b> da kaydeder). İki parçalı anahtarlarda (Key ID:Secret) ikisini <code>:</code> ile birlikte yapıştır.</div></details>
     <div class="satir">
       <input type="password" id="hizli" placeholder="sk-… / AIza… / gsk_… / keyid:secret" autocomplete="off" spellcheck="false">
       <button class="dugme ana" id="taniBtn">Tanı</button>
@@ -154,8 +172,8 @@
 
   <!-- 2) .ENV TARAMA -->
   <div class="panel">
-    <h3><span class="sayi">02</span>Bilgisayarımı tara — mevcut anahtarları bul</h3>
-    <div class="ipucu">Ev dizinindeki <code>.env</code> dosyalarını tarar, bulduğu anahtarları kasaya taşır. Değerler <b>tarayıcıya hiç gönderilmez</b>, aktarım sunucu tarafında yapılır.</div>
+    <h3><span class="sayi">02</span>Bilgisayarımı tara</h3>
+    <details class="detay"><summary>Nasıl çalışır?</summary><div>Ev dizinindeki <code>.env</code> dosyalarını tarar, bulduğu anahtarları kasaya taşır. Değerler <b>tarayıcıya hiç gönderilmez</b>; aktarım sunucu tarafında yapılır.</div></details>
     <div class="satir"><button class="dugme" id="taraBtn">Taramayı başlat</button></div>
     <div class="sonuc" id="taramaSonuc"></div>
     <div class="tarama-liste" id="taramaListe"></div>
@@ -166,13 +184,13 @@
 
   <!-- 3) ARAMA -->
   <div class="ara-kutu">
-    <input type="text" id="ara" placeholder="Marka veya model yaz → doğru servise yönlendir  (örn. Kling 3.0, Sora, ElevenLabs)" autocomplete="off">
+    <input type="text" id="ara" placeholder="Marka veya model ara — örn. Kling 3.0, Sora" autocomplete="off">
     <div id="oneriler"></div>
   </div>
 
   <div id="liste"></div>
-  <div class="altbilgi">KeyPaste v0.3.1 · yerel panel 127.0.0.1:8789 · katalog: <span id="katalogSayi"></span> ·
-    kasa <b>Argon2id + AES-256-GCM</b> ile şifreli · araçlar anahtarı <code>keypaste-al &lt;hizmet&gt;</code> ile okur</div>
+  <div class="altbilgi">KeyPaste v0.3.1 · <b>Argon2id + AES-256-GCM</b> şifreli kasa · 127.0.0.1:8789
+    <details class="detay"><summary>Ayrıntı</summary><div>Araçlar anahtarı <code>keypaste-al &lt;hizmet&gt;</code> ile okur · katalog: <span id="katalogSayi"></span></div></details></div>
 </main>
 
 <!-- kilit ekranı -->
@@ -213,7 +231,9 @@ function kartHtml(h){
   const alanlar = h.alanlar.map(a => `<div class="alan"><label>${a.etiket}</label>
       <input type="password" data-alan="${a.ad}"
         placeholder="${h.onizleme[a.ad] ? 'kayıtlı: ' + h.onizleme[a.ad] : 'değer gir'}" autocomplete="off" spellcheck="false"></div>`).join('');
-  const adimlar = (h.adimlar || []).length ? `<ol class="adimlar">${h.adimlar.map(s => `<li>${s}</li>`).join('')}</ol>` : '';
+  const adimlar = (h.adimlar || []).length
+      ? `<details class="detay"><summary>Nasıl alınır · ${h.adimlar.length} adım</summary>
+           <ol class="adimlar">${h.adimlar.map(s => `<li>${s}</li>`).join('')}</ol></details>` : '';
   const link = h.baglanti ? `<a class="dugme link" href="${h.baglanti}" target="_blank" rel="noopener">Anahtarı al ↗</a>` : '';
   const etiketler = (h.kategoriler || []).map(k => `<span class="rozet">${k}</span>`).join('');
   return `<div class="kart ${h.kayitli ? 'bagli' : ''}" data-hizmet="${h.anahtar}" id="k-${h.anahtar}">
