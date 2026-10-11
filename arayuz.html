@@ -3,70 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>🔑 KeyPaste — AI anahtar kasası</title>
+<title>KeyPaste — yerel anahtar kasası</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230b0b0d'/%3E%3Ccircle cx='13' cy='14' r='4.6' fill='none' stroke='%23d9964a' stroke-width='2'/%3E%3Cpath d='M17 14h8M22 14v4M25 14v2.6' stroke='%23eae5dd' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <style>
-  :root{--bg:#0e1117;--kart:#161b22;--kart2:#1c2330;--cizgi:#2b3444;--yazi:#e6edf3;
-        --soluk:#8b98a8;--vurgu:#7aa2f7;--yesil:#3fb950;--kirmizi:#f85149;--sari:#d29922}
+  :root{--bg:#0b0b0d;--kart:#141418;--kart2:#1b1b21;--cizgi:#2a2a32;--yazi:#eae5dd;
+        --soluk:#9a948a;--vurgu:#d9964a;--yesil:#8aa06a;--kirmizi:#c4573f;--sari:#c8a24a;
+        --kagit:#f2ede5}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--yazi);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{padding:18px 26px 12px;border-bottom:1px solid var(--cizgi);display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+  /* zemin: ince ızgara dokusu — düz "yapay zekâ teması" yerine matbaa kâğıdı hissi */
+  body{margin:0;color:var(--yazi);
+       background:
+         radial-gradient(1100px 520px at 50% -12%, #191920 0%, rgba(11,11,13,0) 62%),
+         repeating-linear-gradient(0deg, rgba(255,255,255,.013) 0 1px, rgba(0,0,0,0) 1px 30px),
+         repeating-linear-gradient(90deg, rgba(255,255,255,.013) 0 1px, rgba(0,0,0,0) 1px 30px),
+         var(--bg);
+       font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  header{padding:16px 26px 14px;border-bottom:1px solid var(--cizgi);display:flex;flex-wrap:wrap;gap:14px;
+         align-items:center;justify-content:space-between;
+         background:linear-gradient(180deg,rgba(20,20,24,.92),rgba(11,11,13,.55))}
+  .marka{display:flex;align-items:center;gap:11px;min-width:0}
+  .marka svg{display:block;flex:none}
+  .marka .ad{font-size:16px;font-weight:650;letter-spacing:.14em;text-transform:uppercase}
+  .marka .alt{display:block;color:var(--soluk);font-size:11.5px;letter-spacing:.05em;
+              text-transform:uppercase;margin-top:2px}
   h1{margin:0;font-size:21px}
   header .alt{color:var(--soluk);font-size:12.5px}
   header .sag{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  main{padding:18px 26px 70px;max-width:1000px;margin:0 auto}
-  .panel{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:14px 16px;margin-bottom:14px}
-  .panel h3{margin:0 0 6px;font-size:15.5px}
-  .panel .ipucu{color:var(--soluk);font-size:12.8px;margin-bottom:10px}
+  main{padding:20px 26px 70px;max-width:1000px;margin:0 auto}
+  .panel{background:linear-gradient(180deg,var(--kart),#121216);border:1px solid var(--cizgi);
+         border-radius:4px;padding:15px 17px;margin-bottom:14px}
+  .panel h3{margin:0 0 7px;font-size:12.6px;letter-spacing:.09em;text-transform:uppercase;color:var(--yazi)}
+  .panel h3 .sayi{color:var(--vurgu);font-variant-numeric:tabular-nums;margin-right:9px;font-weight:600}
+  .panel .ipucu{color:var(--soluk);font-size:12.8px;margin-bottom:11px;line-height:1.6}
   .satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  input[type=text],input[type=password]{flex:1;min-width:200px;background:var(--kart2);border:1px solid var(--cizgi);
-        border-radius:8px;color:var(--yazi);padding:10px 12px;font:14px/1.4 ui-monospace,monospace}
-  input:focus{outline:none;border-color:var(--vurgu)}
-  .dugme{background:var(--kart2);border:1px solid var(--cizgi);color:var(--yazi);border-radius:8px;
-         padding:9px 14px;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-block}
-  .dugme:hover{border-color:var(--vurgu)}
-  .dugme.ana{background:#1d3a63;border-color:#2c5aa0}
-  .dugme.dene{color:var(--sari)} .dugme.sil{color:var(--kirmizi)} .dugme.link{color:var(--vurgu)}
+  input[type=text],input[type=password]{flex:1;min-width:200px;background:#0f0f13;border:1px solid var(--cizgi);
+        border-radius:3px;color:var(--yazi);padding:10px 12px;font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
+        letter-spacing:.01em}
+  input:focus{outline:none;border-color:var(--vurgu);box-shadow:0 0 0 1px rgba(217,150,74,.35)}
+  select.dugme{padding:8px 10px}
+  .dugme{background:#1a1a20;border:1px solid var(--cizgi);color:var(--yazi);border-radius:3px;
+         padding:9px 15px;font-size:11.8px;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;
+         text-decoration:none;display:inline-block;transition:border-color .15s,background .15s}
+  .dugme:hover{border-color:#4a4a55;background:#20202a}
+  .dugme.ana{background:var(--vurgu);border-color:var(--vurgu);color:#17120c;font-weight:650}
+  .dugme.ana:hover{background:#e5a459;border-color:#e5a459}
+  .dugme.dene{color:var(--sari)} .dugme.sil{color:var(--kirmizi)} .dugme.link{color:var(--vurgu);text-transform:none;letter-spacing:.02em}
   .sonuc{font-size:13px;margin-top:9px;min-height:17px}
   .sonuc.ok{color:var(--yesil)} .sonuc.hata{color:var(--kirmizi)}
   .adaylar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .aday{background:#12261a;border:1px solid #2c4a35;color:var(--yesil);border-radius:20px;
-        padding:7px 13px;font-size:13px;cursor:pointer}
-  .aday.dusuk{background:#241f12;border-color:#4a3f2c;color:var(--sari)}
-  .aday:hover{filter:brightness(1.25)}
-  .hedef-kutu{background:#12261a;border:1px solid #2c4a35;border-radius:10px;padding:10px 12px;margin-top:10px}
-  .hedef-ust{font-size:13.4px;color:var(--yesil);margin-bottom:8px}
+  .aday{background:#161a14;border:1px solid #333a2c;color:var(--yesil);border-radius:3px;
+        padding:7px 12px;font-size:12.4px;cursor:pointer;letter-spacing:.02em}
+  .aday.dusuk{background:#1d1a12;border-color:#453d28;color:var(--sari)}
+  .aday:hover{filter:brightness(1.2)}
+  .hedef-kutu{background:#161a14;border:1px solid #333a2c;border-left:2px solid var(--yesil);
+              border-radius:3px;padding:11px 13px;margin-top:10px}
+  .hedef-ust{font-size:13.4px;color:var(--yesil);margin-bottom:9px}
   .hedef-alt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .tarama-liste{max-height:250px;overflow:auto;margin-top:10px;border-top:1px solid var(--cizgi);padding-top:8px}
-  .bulgu{display:flex;gap:10px;align-items:center;padding:6px 2px;font-size:13px;border-bottom:1px dashed #222a36}
+  .bulgu{display:flex;gap:10px;align-items:center;padding:6px 2px;font-size:13px;border-bottom:1px dashed #232329}
   .bulgu .yol{color:var(--soluk);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ara-kutu{position:relative;margin-bottom:14px}
-  #oneriler{position:absolute;z-index:9;left:0;right:0;top:48px;background:var(--kart2);
-            border:1px solid var(--cizgi);border-radius:10px;overflow:hidden;display:none}
-  #oneriler div{padding:9px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:14px}
-  #oneriler div:hover{background:#222c3d}
-  #oneriler .sebep{color:var(--soluk);font-size:12.5px}
-  .kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:14px 16px;margin-bottom:12px}
-  .kart.bagli{border-color:#2c4a35} .kart.vurgu{box-shadow:0 0 0 2px var(--vurgu) inset}
+  #oneriler{position:absolute;z-index:9;left:0;right:0;top:48px;background:#17171c;
+            border:1px solid var(--cizgi);border-radius:3px;overflow:hidden;display:none;
+            box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  #oneriler div{padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:13.6px}
+  #oneriler div:hover{background:#20202a}
+  #oneriler .sebep{color:var(--soluk);font-size:12.2px;letter-spacing:.02em}
+  .kart{background:linear-gradient(180deg,var(--kart),#121216);border:1px solid var(--cizgi);border-left:2px solid #33333c;
+        border-radius:4px;padding:14px 17px;margin-bottom:11px}
+  .kart.bagli{border-left-color:var(--yesil)}
+  .kart.vurgu{border-color:var(--vurgu);border-left-color:var(--vurgu);box-shadow:0 0 0 1px rgba(217,150,74,.45)}
   .baslik{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-  .baslik h2{margin:0;font-size:16px}
+  .baslik h2{margin:0;font-size:15.5px;letter-spacing:.01em}
   .etiketler{display:flex;gap:6px;flex-wrap:wrap}
-  .rozet{font-size:11.5px;padding:3px 8px;border-radius:20px;border:1px solid var(--cizgi);color:var(--soluk)}
-  .rozet.ok{color:var(--yesil);border-color:#2c4a35;background:#12261a}
-  .adimlar{color:var(--soluk);font-size:13px;margin:9px 0 10px;padding-left:18px}
-  .maliyet{font-size:12.8px;color:var(--sari);margin-bottom:10px}
+  .rozet{font-size:10.6px;padding:3px 7px;border-radius:2px;border:1px solid var(--cizgi);color:var(--soluk);
+         text-transform:uppercase;letter-spacing:.07em}
+  .rozet.ok{color:var(--yesil);border-color:#333a2c;background:#161a14}
+  .adimlar{color:var(--soluk);font-size:13px;margin:10px 0 11px;padding-left:18px;line-height:1.65}
+  .adimlar li::marker{color:var(--vurgu)}
+  .maliyet{font-size:12.6px;color:var(--soluk);margin-bottom:11px;letter-spacing:.02em}
+  .maliyet b{color:var(--sari);font-weight:600}
   .alan{display:flex;gap:8px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
-  .alan label{width:120px;color:var(--soluk);font-size:13px}
-  .altbilgi{color:var(--soluk);font-size:12.4px;text-align:center;margin-top:22px;line-height:1.7}
-  code{background:var(--kart2);padding:2px 6px;border-radius:5px;font-size:12.4px}
+  .alan label{width:120px;color:var(--soluk);font-size:12.4px;letter-spacing:.03em;text-transform:uppercase}
+  .altbilgi{color:var(--soluk);font-size:12.2px;text-align:center;margin-top:24px;line-height:1.8;
+            border-top:1px solid var(--cizgi);padding-top:14px}
+  code{background:#0f0f13;border:1px solid var(--cizgi);padding:2px 6px;border-radius:2px;font-size:12.2px;
+       font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .nokta{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--soluk);margin-right:7px;
+         vertical-align:middle}
+  .nokta.acik{background:var(--yesil)}
 
   /* ---- kilit ekranı ---- */
-  #kilit{position:fixed;inset:0;background:rgba(8,10,14,.96);backdrop-filter:blur(3px);z-index:60;
+  #kilit{position:fixed;inset:0;background:rgba(8,8,10,.94);backdrop-filter:blur(4px);z-index:60;
          display:none;align-items:center;justify-content:center;padding:20px}
   #kilit.acik{display:flex}
-  #kilit .kutu{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:24px 26px;
-               width:100%;max-width:430px;box-shadow:0 18px 60px rgba(0,0,0,.55)}
-  #kilit h2{margin:0 0 6px;font-size:18px}
-  #kilit .ipucu{color:var(--soluk);font-size:13px;margin-bottom:16px;line-height:1.6}
+  #kilit .kutu{background:linear-gradient(180deg,#17171c,#101014);border:1px solid var(--cizgi);
+               border-top:2px solid var(--vurgu);border-radius:4px;padding:26px 28px;
+               width:100%;max-width:430px;box-shadow:0 22px 70px rgba(0,0,0,.6)}
+  #kilit h2{margin:0 0 7px;font-size:17px;letter-spacing:.01em}
+  #kilit .ipucu{color:var(--soluk);font-size:13px;margin-bottom:17px;line-height:1.65}
   #kilit input{width:100%;margin-bottom:10px}
   #kilit .dugme{width:100%;text-align:center;margin-top:4px}
   #kilit .onay{display:flex;gap:8px;align-items:flex-start;color:var(--soluk);font-size:12.6px;margin:8px 0 4px}
@@ -78,7 +114,17 @@
 </head>
 <body>
 <header>
-  <h1>🔑 KeyPaste <span class="alt" id="surum"></span></h1>
+  <div class="marka">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="1" y="1" width="30" height="30" rx="3" fill="none" stroke="#d9964a" stroke-width="1.3"/>
+      <circle cx="12.6" cy="14" r="4.4" fill="none" stroke="#eae5dd" stroke-width="1.6"/>
+      <path d="M17 14h8.4M22.4 14v4.2M25.6 14v2.6" stroke="#eae5dd" stroke-width="1.6" fill="none"/>
+    </svg>
+    <div>
+      <span class="ad">KeyPaste</span>
+      <span class="alt" id="surum"></span>
+    </div>
+  </div>
   <div class="sag">
     <span class="alt" id="kasaDurum">kasa durumu okunuyor…</span>
     <select id="kilitSure" class="dugme" title="Hareketsizlikte otomatik kilit">
@@ -89,13 +135,13 @@
       <option value="30">30 dk</option>
       <option value="60">60 dk</option>
     </select>
-    <button class="dugme" id="kilitleBtn">🔒 Kilitle</button>
+    <button class="dugme" id="kilitleBtn">Kilitle</button>
   </div>
 </header>
 <main>
   <!-- 1) HIZLI EKLE -->
   <div class="panel">
-    <h3>⚡ Hızlı ekle — anahtarı yapıştır, gerisini bırak</h3>
+    <h3><span class="sayi">01</span>Hızlı ekle — anahtarı yapıştır, gerisini bırak</h3>
     <div class="ipucu">Anahtarı <b>yapıştırman yeterli</b> — biçiminden hangi servis olduğunu kendisi bulur ve en üstte tek tık kaydet kutusu çıkar (<b>Enter</b> ile de kaydeder). İki parçalı anahtarlar (Key ID:Secret) için ikisini <code>:</code> ile birlikte yapıştır.</div>
     <div class="satir">
       <input type="password" id="hizli" placeholder="sk-… / AIza… / gsk_… / keyid:secret" autocomplete="off" spellcheck="false">
@@ -108,7 +154,7 @@
 
   <!-- 2) .ENV TARAMA -->
   <div class="panel">
-    <h3>🔍 Bilgisayarımı tara — mevcut anahtarları bul</h3>
+    <h3><span class="sayi">02</span>Bilgisayarımı tara — mevcut anahtarları bul</h3>
     <div class="ipucu">Ev dizinindeki <code>.env</code> dosyalarını tarar, bulduğu anahtarları kasaya taşır. Değerler <b>tarayıcıya hiç gönderilmez</b>, aktarım sunucu tarafında yapılır.</div>
     <div class="satir"><button class="dugme" id="taraBtn">Taramayı başlat</button></div>
     <div class="sonuc" id="taramaSonuc"></div>
@@ -132,7 +178,7 @@
 <!-- kilit ekranı -->
 <div id="kilit">
   <div class="kutu">
-    <h2 id="kilitBaslik">🔒 Kasa kilitli</h2>
+    <h2 id="kilitBaslik">Kasa kilitli</h2>
     <div class="ipucu" id="kilitIpucu">Devam etmek için master parolanı gir.</div>
     <input type="password" id="kilitParola" placeholder="master parola" autocomplete="current-password">
     <div class="guc" id="kilitGuc"></div>
@@ -168,13 +214,13 @@ function kartHtml(h){
       <input type="password" data-alan="${a.ad}"
         placeholder="${h.onizleme[a.ad] ? 'kayıtlı: ' + h.onizleme[a.ad] : 'değer gir'}" autocomplete="off" spellcheck="false"></div>`).join('');
   const adimlar = (h.adimlar || []).length ? `<ol class="adimlar">${h.adimlar.map(s => `<li>${s}</li>`).join('')}</ol>` : '';
-  const link = h.baglanti ? `<a class="dugme link" href="${h.baglanti}" target="_blank" rel="noopener">🔗 Anahtarı al</a>` : '';
+  const link = h.baglanti ? `<a class="dugme link" href="${h.baglanti}" target="_blank" rel="noopener">Anahtarı al ↗</a>` : '';
   const etiketler = (h.kategoriler || []).map(k => `<span class="rozet">${k}</span>`).join('');
   return `<div class="kart ${h.kayitli ? 'bagli' : ''}" data-hizmet="${h.anahtar}" id="k-${h.anahtar}">
     <div class="baslik"><h2>${h.etiket}</h2>
       <div class="etiketler">${etiketler}${h.tanima_var ? '<span class="rozet">otomatik tanıma ✓</span>' : ''}
         <span class="rozet ${h.kayitli ? 'ok' : ''}">${h.kayitli ? 'kayıtlı · ' + h.guncelleme : 'boş'}</span></div></div>
-    ${adimlar}${h.maliyet ? `<div class="maliyet">💰 ${h.maliyet}</div>` : ''}${alanlar}
+    ${adimlar}${h.maliyet ? `<div class="maliyet"><b>Maliyet · </b>${h.maliyet}</div>` : ''}${alanlar}
     <div class="alan" style="margin-top:8px">
       <button class="dugme ana" data-islem="kaydet">Kaydet</button>${link}
       ${h.kayitli && h.test_var ? '<button class="dugme dene" data-islem="dene">Test et</button>' : ''}
@@ -215,9 +261,9 @@ async function veriYukle(){
   el('katalogSayi').textContent = HIZMETLER.length + ' hizmet'; ciz();
   const dd = await (await api('/api/durum')).json();
   el('depoDurum') && (el('depoDurum').textContent = '');
-  el('kasaDurum').textContent = dd.kasa && dd.kasa.kurulu
-      ? `🔓 kasa açık · ${(dd.kayitli_hizmet || []).length} kayıtlı hizmet`
-      : `kasa: ${(dd.kayitli_hizmet || []).length} kayıtlı hizmet`;
+  el('kasaDurum').innerHTML = dd.kasa && dd.kasa.kurulu
+      ? `<span class="nokta acik"></span>kasa açık · ${(dd.kayitli_hizmet || []).length} kayıtlı hizmet`
+      : `<span class="nokta"></span>${(dd.kayitli_hizmet || []).length} kayıtlı hizmet`;
   if (dd.kasa) el('kilitSure').value = String(dd.kasa.otomatik_kilit_dk ?? 10);
 }
 
@@ -228,7 +274,7 @@ function kilitGoster(mod){
   KASA.mod = mod;
   el('kilit').classList.add('acik'); document.body.classList.add('kilitli');
   const kurulum = mod === 'kur';
-  el('kilitBaslik').textContent = kurulum ? '🔐 Şifreli kasayı kur' : '🔒 Kasa kilitli';
+  el('kilitBaslik').textContent = kurulum ? 'Şifreli kasayı kur' : 'Kasa kilitli';
   el('kilitIpucu').textContent = kurulum
     ? 'Master parola belirle. Kayıtlar bu paroladan türetilen anahtarla (Argon2id) şifrelenir ve AES-256-GCM ile saklanır. Parolayı kaybedersen kayıtlar açılamaz.'
     : 'Devam etmek için master parolanı gir.';
@@ -257,7 +303,7 @@ function sayacBasla(){
       const d = await (await fetch('/api/kasa/durum')).json();
       if (!d.kurulu || d.kilitli){ kasaDurumYukle(); return; }
       const kalan = d.kalan_sn;
-      el('kasaDurum').textContent = '🔓 kasa açık' + (kalan > 0 ? ` · otomatik kilit ${Math.floor(kalan/60)}:${String(kalan%60).padStart(2,'0')}` : '');
+      el('kasaDurum').innerHTML = '<span class="nokta acik"></span>kasa açık' + (kalan > 0 ? ` · otomatik kilit ${Math.floor(kalan/60)}:${String(kalan%60).padStart(2,'0')}` : '');
     }catch(e){}
   }, 15000);
 }
@@ -331,12 +377,12 @@ function hedefCiz(adaylar, deger){
   if (!adaylar.length){ k.innerHTML=''; el('adaylar').innerHTML=''; return; }
   const en = adaylar[0], diger = adaylar.slice(1);
   k.innerHTML = `<div class="hedef-kutu">
-      <div class="hedef-ust">🎯 Bu anahtar <b>${en.etiket}</b> servisine ait görünüyor
+      <div class="hedef-ust">Bu anahtar <b>${en.etiket}</b> servisine ait görünüyor
         <span class="rozet">${en.guven} güven</span></div>
       <div class="hedef-alt">
         <button class="dugme ana" data-kaydet="1">Kaydet</button>
         <button class="dugme" data-git="1">Kartı göster</button>
-        ${en.baglanti ? `<a class="dugme link" href="${en.baglanti}" target="_blank" rel="noopener">🔗 Anahtarı al</a>` : ''}
+        ${en.baglanti ? `<a class="dugme link" href="${en.baglanti}" target="_blank" rel="noopener">Anahtarı al ↗</a>` : ''}
       </div></div>`;
   k.querySelector('[data-kaydet]').onclick = () => hizliKaydet(en.anahtar, deger);
   k.querySelector('[data-git]').onclick = () => kartaGit(en.anahtar);
