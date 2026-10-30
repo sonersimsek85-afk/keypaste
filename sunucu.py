@@ -36,7 +36,7 @@ KATALOG = _kaynak_dir() / "katalog.json"
 DEPO = Path.home() / ".config/keypaste/anahtarlar.json"
 # Şifreli kasa (v0.3). KEYPASTE_DIZIN ile test/çoklu kurulum için dizin değiştirilebilir.
 KASA = Kasa(dizin=os.environ.get("KEYPASTE_DIZIN"))
-SURUM = "0.3.1"
+SURUM = "0.3.2"
 
 # .env taramasında atlanacak dizinler
 ATLA = {"node_modules", ".git", "venv", ".venv", "site-packages", "__pycache__", ".cache", "snap",
