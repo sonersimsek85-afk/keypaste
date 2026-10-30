@@ -759,7 +759,7 @@
    "alanlar": [
     {
      "ad": "account_id",
-     "etiket": "Account ID"
+     "etiket": "Account ID (boş bırak — anahtardan otomatik bulunur)"
     },
     {
      "ad": "api_key",
@@ -799,6 +799,20 @@
    ],
    "desen": [
     "^[A-Za-z0-9_\\-]{40}$"
+   ],
+   "otomatik": [
+    {
+     "alan": "account_id",
+     "url": "https://api.cloudflare.com/client/v4/accounts",
+     "basliklar": {
+      "Authorization": "Bearer {api_key}"
+     },
+     "yol": [
+      "result",
+      0,
+      "id"
+     ]
+    }
    ]
   }
  ],
