@@ -769,10 +769,9 @@
    "baglanti": "https://dash.cloudflare.com/profile/api-tokens",
    "adimlar": [
     "dash.cloudflare.com/profile/api-tokens → Create Token",
-    "Custom token: izin 'Account → Workers AI → Read', Create",
-    "Token'ı api_key alanına yapıştır",
-    "Account ID'yi dash.cloudflare.com ana sayfasının sağ panelinden al → account_id alanı",
-    "REST: https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1/chat/completions"
+    "Custom token: izin 'Account → Workers AI → Read' + 'Account → Account Settings → Read', Create",
+    "Token'ı API TOKEN alanına yapıştır → Kaydet (Account ID kendiliğinden bulunur)",
+    "Alternatif: Account ID için dashboard'da Ctrl+K → 'Copy account ID', sonra 'elle gir' bağlantısı"
    ],
    "dogrulama": {
     "tip": "http",
@@ -828,7 +827,7 @@
        ]
       }
      ],
-     "ipucu": "token'a 'Account → Account Settings → Read' eklenirse kendiliğinden bulunur; yoksa 'elle gir' bağlantısıyla Account ID yazılır"
+     "ipucu": "Workers AI izni hesap listesini okumaya yetmiyor — token'a 'Account → Account Settings → Read' ekle ya da dashboard'da Ctrl+K → 'Copy account ID' ile 32 karakterlik kimliği buraya yapıştır"
     }
    ]
   }
