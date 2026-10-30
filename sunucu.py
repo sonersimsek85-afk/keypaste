@@ -633,6 +633,22 @@ def api_al(hizmet: str, request: Request):
     return {"ok": True, "hizmet": hizmet, "alanlar": alanlar}
 
 
+class Goster(BaseModel):
+    hizmet: str
+    alan: str
+
+
+@app.post("/api/goster")
+def api_goster(g: Goster, request: Request):
+    """Panelde 'göster' — sır YALNIZ 127.0.0.1'den ve kasa açıkken döner (KeePass davranışı)."""
+    if (request.client.host if request.client else "") not in ("127.0.0.1", "::1"):
+        return JSONResponse(status_code=403, content={"ok": False, "hata": "yalnız yerel panel"})
+    alanlar = (depo_oku().get(g.hizmet) or {}).get("alanlar") or {}
+    if g.alan not in alanlar:
+        return {"ok": False, "hata": "bu alan kayıtlı değil"}
+    return {"ok": True, "deger": alanlar[g.alan]}
+
+
 @app.get("/api/durum")
 def api_durum():
     kd = KASA.durum()

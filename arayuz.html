@@ -157,6 +157,8 @@
   .maliyet{font-size:12.6px;color:var(--soluk);margin-bottom:11px;letter-spacing:.02em}
   .maliyet b{color:var(--sari);font-weight:600}
   .alan{display:flex;gap:8px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+  .kucuk{color:var(--soluk);font-size:12.4px;text-decoration:none;margin-left:8px}
+  .kucuk:hover{color:var(--metin)}
   .alan label{width:120px;color:var(--soluk);font-size:12.4px;letter-spacing:.03em;text-transform:uppercase}
   .altbilgi{color:var(--soluk);font-size:12.2px;text-align:center;margin-top:24px;line-height:1.8;
             border-top:1px solid var(--cizgi);padding-top:14px}
@@ -322,7 +324,8 @@ function kartHtml(h){
           <input type="password" data-alan="${a.ad}" placeholder="elle gir" autocomplete="off" spellcheck="false"></div>`
       : `<div class="alan"><label>${a.etiket}</label>
           <input type="password" data-alan="${a.ad}"
-            placeholder="${h.onizleme[a.ad] ? 'kayıtlı: ' + h.onizleme[a.ad] : 'değer gir'}" autocomplete="off" spellcheck="false"></div>`).join('')
+            placeholder="${h.onizleme[a.ad] ? 'kayıtlı: ' + h.onizleme[a.ad] : 'değer gir'}" autocomplete="off" spellcheck="false">
+          ${h.onizleme[a.ad] ? `<a href="#" data-goster="${a.ad}" class="kucuk">göster</a>` : ''}</div>`).join('')
     + (oto.size ? `<div class="maliyet">${[...oto].join(', ')} anahtardan otomatik bulunur · <a href="#" data-oto-ac="1">elle gir</a></div>` : '');
   const adimlar = (h.adimlar || []).length
       ? `<details class="detay"><summary>Nasıl alınır · ${h.adimlar.length} adım</summary>
@@ -363,6 +366,7 @@ function ciz(){
   const taslak = taslakOku();
   el('liste').querySelectorAll('.kart[data-hizmet]').forEach(k => {
     k.querySelectorAll('input[data-alan]').forEach(i => {
+      if (i.dataset.acik === '1') return;   /* 'göster' ile açılan sır taslağa yazılmaz */
       if (i.value) { taslak[k.dataset.hizmet] = taslak[k.dataset.hizmet] || {}; taslak[k.dataset.hizmet][i.dataset.alan] = i.value; }
     });
   });
@@ -389,6 +393,21 @@ function ciz(){
     if (i){ i.focus(); try { const n = i.value.length; i.setSelectionRange(n, n); } catch(e){} }
   }
   el('liste').querySelectorAll('button[data-islem]').forEach(b => b.onclick = () => islem(b));
+  /* kayıtlı değeri göster/gizle — değer taslağa yazılmaz */
+  el('liste').querySelectorAll('[data-goster]').forEach(a => a.onclick = async (ev) => {
+    ev.preventDefault();
+    const kart = a.closest('.kart[data-hizmet]');
+    const i = kart && kart.querySelector(`input[data-alan="${a.dataset.goster}"]`);
+    if (!i) return;
+    if (i.dataset.acik === '1'){ i.type = 'password'; i.value = ''; delete i.dataset.acik; a.textContent = 'göster'; return; }
+    a.textContent = '…';
+    try {
+      const r = await (await fetch('/api/goster', {method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({hizmet: kart.dataset.hizmet, alan: a.dataset.goster})})).json();
+      if (r.ok){ i.type = 'text'; i.value = r.deger; i.dataset.acik = '1'; a.textContent = 'gizle'; }
+      else { a.textContent = r.hata || 'olmadı'; }
+    } catch(e){ a.textContent = 'olmadı'; }
+  });
   /* otomatik alanı elle girmek isteyenler için küçük bağlantı */
   el('liste').querySelectorAll('[data-oto-ac]').forEach(a => a.onclick = (ev) => {
     ev.preventDefault();
@@ -410,10 +429,20 @@ async function veriYukle(){
   el('katalogSayi').textContent = HIZMETLER.length + ' hizmet'; ciz();
   const dd = await (await api('/api/durum')).json();
   el('depoDurum') && (el('depoDurum').textContent = '');
-  el('kasaDurum').innerHTML = dd.kasa && dd.kasa.kurulu
-      ? `<span class="nokta acik"></span>kasa açık · ${(dd.kayitli_hizmet || []).length} kayıtlı hizmet`
-      : `<span class="nokta"></span>${(dd.kayitli_hizmet || []).length} kayıtlı hizmet`;
+  KASA = dd.kasa || {}; KAYITLI = (dd.kayitli_hizmet || []).length;
+  if (dd.kasa) KALAN = dd.kasa.kalan_sn || 0;
+  kasaCiz();
   if (dd.kasa) el('kilitSure').value = String(dd.kasa.otomatik_kilit_dk ?? 10);
+}
+
+/* kasa durum satırı — süre her saniye yerelde azalır, 15 sn'de bir sunucuyla eşitlenir */
+let KALAN = 0, KAYITLI = 0, SON_ESITLEME = 0;
+function kasaCiz(){
+  const el_ = el('kasaDurum'); if (!el_) return;
+  if (!KASA.kurulu){ el_.innerHTML = `<span class="nokta"></span>${KAYITLI} kayıtlı hizmet`; return; }
+  if (KASA.kilitli){ el_.innerHTML = '<span class="nokta"></span>kasa kilitli'; return; }
+  const s = KALAN > 0 ? ` · otomatik kilit ${Math.floor(KALAN/60)}:${String(KALAN%60).padStart(2,'0')}` : ' · süresiz';
+  el_.innerHTML = `<span class="nokta acik"></span>kasa açık · ${KAYITLI} kayıtlı hizmet` + s;
 }
 
 /* ---------------- kilit ekranı ---------------- */
@@ -451,13 +480,15 @@ window.addEventListener('focus', () => { veriYukle().catch(() => {}); });
 function sayacBasla(){
   clearInterval(SAYAC);
   SAYAC = setInterval(async () => {
+    if (KALAN > 0 && KASA.kurulu && !KASA.kilitli){ KALAN--; kasaCiz(); }
+    if (Date.now() - SON_ESITLEME < 15000) return;
+    SON_ESITLEME = Date.now();
     try{
       const d = await (await fetch('/api/kasa/durum')).json();
-      if (!d.kurulu || d.kilitli){ kasaDurumYukle(); return; }
-      const kalan = d.kalan_sn;
-      el('kasaDurum').innerHTML = '<span class="nokta acik"></span>kasa açık' + (kalan > 0 ? ` · otomatik kilit ${Math.floor(kalan/60)}:${String(kalan%60).padStart(2,'0')}` : '');
+      if (!d.kurulu || d.kilitli){ KASA = d; kasaCiz(); kasaDurumYukle(); return; }
+      KALAN = d.kalan_sn || 0; KASA = d; kasaCiz();
     }catch(e){}
-  }, 15000);
+  }, 1000);
 }
 
 el('kilitBtn').onclick = async () => {

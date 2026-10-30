@@ -53,15 +53,20 @@ def test_kurulum_sonrasi_veri_doner(istemci):
     assert c.get("/api/hizmetler").status_code == 200
 
 
-def test_kilitliyken_veri_uçlari_423_doner(istemci):
+def test_kilitliyken_katalog_gelir_sir_gelmez(istemci):
+    """Kasa kilitliyken KATALOG listelenir (panel boş görünmesin) ama sır/önizleme gelmez,
+    veri yazan uçlar 423 döner."""
     c, kasa = istemci
     kur(c, kasa)
     c.post("/api/hizmetler")           # dokunma
     assert c.post("/api/kasa/kilitle").json()["ok"]
     r = c.get("/api/hizmetler")
-    assert r.status_code == 423, r.text
+    assert r.status_code == 200, r.text
     g = r.json()
-    assert g["kilitli"] is True and "hizmetler" not in json.dumps(g)
+    assert g["hizmetler"], "kilitliyken katalog boş dönmemeli"
+    assert all(h["onizleme"] == {} and h["kayitli"] is False for h in g["hizmetler"])
+    assert SIR not in r.text
+    assert c.post("/api/kaydet", json={"hizmet": "anthropic", "alanlar": {"api_key": SIR}}).status_code == 423
 
 
 def test_yanlis_parola_kasayi_acmaz(istemci):
@@ -70,7 +75,8 @@ def test_yanlis_parola_kasayi_acmaz(istemci):
     c.post("/api/kasa/kilitle")
     r = c.post("/api/kasa/ac", json={"parola": "yanlis-parola-000"}).json()
     assert r["ok"] is False
-    assert c.get("/api/hizmetler").status_code == 423      # hâlâ kilitli
+    assert c.get("/api/kasa/durum").json()["kilitli"] is True          # hâlâ kilitli
+    assert c.post("/api/kaydet", json={"hizmet": "anthropic", "alanlar": {"api_key": SIR}}).status_code == 423
 
 
 def test_dogru_parola_acar(istemci):
@@ -123,8 +129,8 @@ def test_otomatik_kilit_api(istemci):
     kur(c, kasa)
     c.post("/api/kasa/kilit-suresi", json={"dk": 1})
     kasa._son_etkinlik -= 120          # 2 dakika hareketsizlik simülasyonu
-    r = c.get("/api/hizmetler")
-    assert r.status_code == 423, "otomatik kilit tetiklenmedi"
+    assert c.get("/api/kasa/durum").json()["kilitli"] is True, "otomatik kilit tetiklenmedi"
+    assert c.post("/api/kaydet", json={"hizmet": "anthropic", "alanlar": {"api_key": SIR}}).status_code == 423
 
 
 # ---------- sıfırlama ----------
