@@ -781,20 +781,17 @@
      "Authorization": "Bearer {api_key}"
     }
    },
-   "maliyet": "Ücretsiz 10.000 neuron/gün; fazlası 0,011 $/1.000 neuron",
+   "maliyet": "Ücretsiz 10.000 neuron/gün (doğrulandı: 8B istek ≈ 0,5 neuron). deepseek-v4.1-flash ve gemma-3-12b ücretsiz planda KAPALI (ücretli Workers gerekir)",
    "modeller": [
     "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
     "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "@cf/meta/llama-4-scout-17b-16e-instruct",
-    "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
-    "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
     "@cf/qwen/qwq-32b",
     "@cf/mistralai/mistral-small-3.1-24b-instruct",
-    "@cf/google/gemma-3-12b-it",
-    "@cf/moondream/moondream3.1-9B-A2B",
+    "@cf/mistral/mistral-7b-instruct-v0.1",
+    "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
     "@cf/deepgram/nova-3",
-    "@cf/myshell-ai/melotts",
-    "@cf/baai/bge-reranker-base"
+    "@cf/myshell-ai/melotts"
    ],
    "desen": [
     "^(cfut_|cfat_)[A-Za-z0-9_\\-]{40,}$",
