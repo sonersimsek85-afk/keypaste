@@ -93,6 +93,8 @@ def maskele(deger: str) -> str:
     return ("•" * len(d)) if len(d) <= 6 else f"{d[:2]}{'•' * 6}{d[-4:]}"
 
 
+import re, json, urllib.request, urllib.error
+
 def _json_yolu(veri, yol):
     for p in yol:
         try:
@@ -104,62 +106,70 @@ def _json_yolu(veri, yol):
     return veri
 
 
+def _oto_dene(kaynak: dict, alanlar: dict, basliklar_ham: dict):
+    """Tek bir kaynaktan değer okumayı dener. Dönüş: (deger|None, hata|None)."""
+    try:
+        url = (kaynak.get("url") or "").format(**alanlar)
+        basliklar = {k: str(v).format(**alanlar) for k, v in (basliklar_ham or {}).items()}
+    except (KeyError, IndexError):
+        return None, "eksik alan"
+    try:
+        istek = urllib.request.Request(url, headers=basliklar)
+        with urllib.request.urlopen(istek, timeout=10) as y:
+            veri = json.loads(y.read().decode("utf-8", "ignore"))
+    except urllib.error.HTTPError as h:
+        try:
+            govde = json.loads(h.read().decode("utf-8", "ignore"))
+            msj = "; ".join(x.get("message", "") for x in (govde.get("errors") or [])) or f"HTTP {h.code}"
+        except Exception:
+            msj = f"HTTP {h.code}"
+        if "Invalid access token" in msj:
+            msj = "token geçersiz (Cloudflare reddetti) — panelden yeni token oluştur"
+        elif "Invalid request headers" in msj:
+            msj = "anahtar başlığı bozuk — token'ı Copy butonuyla yeniden kopyala"
+        elif "Authentication error" in msj or "10000" in msj:
+            msj = "kimlik doğrulanamadı — token geçersiz"
+        return None, msj
+    except Exception as h:
+        return None, str(h) or h.__class__.__name__
+    deger = _json_yolu(veri, kaynak.get("yol") or [])
+    return (str(deger) if deger else None), None
+
+
 def _otomatik_tamamla(tanim: dict, alanlar: dict) -> tuple[dict, dict]:
     """Katalogdaki 'otomatik' alanları sağlayıcıdan kendisi bulur (ör. Cloudflare account_id).
 
-    Anahtar elde olduğunda ikinci bir kimlik alanını kullanıcıya sormamak için:
-    alan boşsa tanımdaki uca token'la gidilir, JSON yolundan değer çekilir.
-    Dönüş: (alanlar, {alan: hata_mesajı})
+    Alan boşsa tanımdaki uç(lar)a token'la gidilir; ilk değer bulunan kaynak kullanılır.
+    Dönüş: (alanlar, {alan: neden_bulunamadi})
     """
     hatalar: dict = {}
     for oto in tanim.get("otomatik") or []:
         alan = oto.get("alan")
         if not alan or alanlar.get(alan):
             continue
-        try:
-            url = (oto.get("url") or "").format(**alanlar)
-            basliklar = {k: str(v).format(**alanlar) for k, v in (oto.get("basliklar") or {}).items()}
-        except (KeyError, IndexError):
-            hatalar[alan] = "eksik alan"
-            continue
-        beklenen = oto.get("uzunluk")
         ham_anahtar = str(alanlar.get(oto.get("kaynak_alan") or "api_key") or "")
-        if beklenen and len(ham_anahtar) != beklenen:
-            hatalar[alan] = (f"anahtar {beklenen} karakter olmalı, {len(ham_anahtar)} geldi — "
-                             "kopyalama eksik ya da yanlış türde anahtar (Global API Key değil, API Token)")
+        if oto.get("uzunluk") and len(ham_anahtar) != oto["uzunluk"]:
+            hatalar[alan] = f"anahtar {oto['uzunluk']} karakter olmalı, {len(ham_anahtar)} geldi"
             continue
-        desen = oto.get("desen")
-        if desen and not re.search(desen, ham_anahtar):
+        if oto.get("desen") and not re.search(oto["desen"], ham_anahtar):
             hatalar[alan] = "anahtar biçimi tanınmadı — eksik kopyalanmış olabilir"
             continue
         if ham_anahtar.startswith("cfk_"):
-            hatalar[alan] = ("bu bir Global API Key (cfk_) — Cloudflare panelinde API Tokens → "
-                             "'Workers AI' şablonuyla scoped token (cfut_) oluştur")
+            hatalar[alan] = ("Global API Key (cfk_) olmaz — API Tokens → 'Workers AI' şablonuyla "
+                             "scoped token (cfut_) oluştur")
             continue
-        try:
-            istek = urllib.request.Request(url, headers=basliklar)
-            with urllib.request.urlopen(istek, timeout=10) as y:
-                veri = json.loads(y.read().decode("utf-8", "ignore"))
-        except urllib.error.HTTPError as h:
-            try:
-                govde = json.loads(h.read().decode("utf-8", "ignore"))
-                msj = "; ".join(x.get("message", "") for x in (govde.get("errors") or [])) or f"HTTP {h.code}"
-            except Exception:
-                msj = f"HTTP {h.code}"
-            hatalar[alan] = msj
-            if "Invalid access token" in msj:
-                hatalar[alan] = "token geçersiz (Cloudflare reddetti) — panelden yeni token oluştur"
-            elif "Invalid request headers" in msj:
-                hatalar[alan] = "anahtar başlığı bozuk — token'ı Copy butonuyla yeniden kopyala (boşluk/satır olmasın)"
-            continue
-        except Exception as h:
-            hatalar[alan] = str(h) or h.__class__.__name__
-            continue
-        deger = _json_yolu(veri, oto.get("yol") or [])
-        if deger:
-            alanlar[alan] = str(deger)
-        else:
-            hatalar[alan] = "yanıtta bulunamadı (hesap erişimi yok olabilir)"
+        kaynaklar = oto.get("kaynaklar") or [{"url": oto.get("url"), "yol": oto.get("yol")}]
+        son_hata = None
+        for kaynak in kaynaklar:
+            deger, hata = _oto_dene(kaynak, alanlar, oto.get("basliklar") or {})
+            if deger:
+                alanlar[alan] = deger
+                son_hata = None
+                break
+            son_hata = hata or "hesap bulunamadı"
+        if alan not in alanlar:
+            ipucu = oto.get("ipucu")
+            hatalar[alan] = f"{son_hata}" + (f" — {ipucu}" if ipucu else "")
     return alanlar, hatalar
 
 

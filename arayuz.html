@@ -306,10 +306,13 @@ async function api(yol, secenek){
 
 function kartHtml(h){
   const oto = new Set(h.otomatik || []);
-  const alanlar = h.alanlar.filter(a => !oto.has(a.ad)).map(a => `<div class="alan"><label>${a.etiket}</label>
-      <input type="password" data-alan="${a.ad}"
-        placeholder="${h.onizleme[a.ad] ? 'kayıtlı: ' + h.onizleme[a.ad] : 'değer gir'}" autocomplete="off" spellcheck="false"></div>`).join('')
-    + (oto.size ? `<div class="maliyet">${[...oto].join(', ')} anahtardan otomatik bulunur — doldurmana gerek yok.</div>` : '');
+  const alanlar = h.alanlar.map(a => oto.has(a.ad)
+      ? `<div class="alan" data-oto-kutu="${a.ad}" hidden><label>${a.etiket}</label>
+          <input type="password" data-alan="${a.ad}" placeholder="elle gir" autocomplete="off" spellcheck="false"></div>`
+      : `<div class="alan"><label>${a.etiket}</label>
+          <input type="password" data-alan="${a.ad}"
+            placeholder="${h.onizleme[a.ad] ? 'kayıtlı: ' + h.onizleme[a.ad] : 'değer gir'}" autocomplete="off" spellcheck="false"></div>`).join('')
+    + (oto.size ? `<div class="maliyet">${[...oto].join(', ')} anahtardan otomatik bulunur · <a href="#" data-oto-ac="1">elle gir</a></div>` : '');
   const adimlar = (h.adimlar || []).length
       ? `<details class="detay"><summary>Nasıl alınır · ${h.adimlar.length} adım</summary>
            <ol class="adimlar">${h.adimlar.map(s => `<li>${s}</li>`).join('')}</ol></details>` : '';
@@ -346,6 +349,12 @@ function ciz(){
   el('liste').innerHTML = gorunen.length ? gorunen.map(kartHtml).join('')
       : '<div class="panel">Eşleşen hizmet yok — "Özel / listede olmayan servis" kartından serbest kayıt yapabilirsin.</div>';
   el('liste').querySelectorAll('button[data-islem]').forEach(b => b.onclick = () => islem(b));
+  /* otomatik alanı elle girmek isteyenler için küçük bağlantı */
+  el('liste').querySelectorAll('[data-oto-ac]').forEach(a => a.onclick = (ev) => {
+    ev.preventDefault();
+    el('liste').querySelectorAll('[data-oto-kutu]').forEach(k => k.hidden = false);
+    a.parentElement.hidden = true;
+  });
   /* arama yapıldıysa en iyi eşleşmeyi kendiliğinden göster */
   if (q && gorunen.length){
     const k = el('k-' + gorunen[0].anahtar);
