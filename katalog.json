@@ -804,17 +804,31 @@
    "otomatik": [
     {
      "alan": "account_id",
-     "url": "https://api.cloudflare.com/client/v4/accounts",
+     "kaynak_alan": "api_key",
+     "desen": "^(cfut_|cfat_|cfk_)?[A-Za-z0-9_\\-]{40,}$",
      "basliklar": {
       "Authorization": "Bearer {api_key}"
      },
-     "yol": [
-      "result",
-      0,
-      "id"
+     "kaynaklar": [
+      {
+       "url": "https://api.cloudflare.com/client/v4/accounts",
+       "yol": [
+        "result",
+        0,
+        "id"
+       ]
+      },
+      {
+       "url": "https://api.cloudflare.com/client/v4/memberships",
+       "yol": [
+        "result",
+        0,
+        "account",
+        "id"
+       ]
+      }
      ],
-     "kaynak_alan": "api_key",
-     "desen": "^(cfut_|cfat_|cfk_)?[A-Za-z0-9_\\-]{40,}$"
+     "ipucu": "token'a 'Account → Account Settings → Read' eklenirse kendiliğinden bulunur; yoksa 'elle gir' bağlantısıyla Account ID yazılır"
     }
    ]
   }
