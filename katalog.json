@@ -1,725 +1,823 @@
 {
-  "surum": 2,
-  "aciklama": "KeyBox hizmet kataloğu — marka/model adı yazınca doğru servise yönlendirir, anahtar sayfasını bulur ve ücretsiz doğrulama yöntemini bilir.",
-  "hizmetler": [
+ "surum": 2,
+ "aciklama": "KeyBox hizmet kataloğu — marka/model adı yazınca doğru servise yönlendirir, anahtar sayfasını bulur ve ücretsiz doğrulama yöntemini bilir.",
+ "hizmetler": [
+  {
+   "anahtar": "higgsfield",
+   "etiket": "Higgsfield",
+   "kategoriler": [
+    "video",
+    "görsel",
+    "hareket aktarımı"
+   ],
+   "eslesme": [
+    "higgsfield",
+    "higsfield",
+    "higs",
+    "hailuo",
+    "minimax",
+    "minimax h3",
+    "h3",
+    "kling",
+    "kling 3.0",
+    "seedance",
+    "seedance 2.5",
+    "genjutsu",
+    "wan 3.0",
+    "wan 2.7",
+    "ltx 2.5",
+    "pixverse",
+    "cinema studio",
+    "soul 2"
+   ],
+   "alanlar": [
     {
-      "anahtar": "higgsfield",
-      "etiket": "Higgsfield",
-      "kategoriler": [
-        "video",
-        "görsel",
-        "hareket aktarımı"
-      ],
-      "eslesme": [
-        "higgsfield",
-        "higsfield",
-        "higs",
-        "hailuo",
-        "minimax",
-        "minimax h3",
-        "h3",
-        "kling",
-        "kling 3.0",
-        "seedance",
-        "seedance 2.5",
-        "genjutsu",
-        "wan 3.0",
-        "wan 2.7",
-        "ltx 2.5",
-        "pixverse",
-        "cinema studio",
-        "soul 2"
-      ],
-      "alanlar": [
-        {
-          "ad": "key_id",
-          "etiket": "Key ID"
-        },
-        {
-          "ad": "secret",
-          "etiket": "Secret"
-        }
-      ],
-      "baglanti": "https://open.higgsfield.ai/api-keys",
-      "adimlar": [
-        "open.higgsfield.ai/api-keys adresine gir (console.higgsfield.ai de aynı yere çıkar)",
-        "Giriş yap — kayıtta 15 $ hediye bakiye + %15 indirim var",
-        "'Create API key' bas → Key ID ve Secret gösterilir",
-        "İkisini buradaki alanlara yapıştır (Secret bir daha gösterilmez, hemen kaydet)"
-      ],
-      "dogrulama": {
-        "tip": "higgsfield"
-      },
-      "maliyet": "Kling 3.0 ~0,042 $/sn · MiniMax H3 ~0,13 $/sn · Seedance 2.5 ~0,144 $/sn · Genjutsu ~0,159 $/sn (5 sn klip ≈ 0,20-0,70 $)",
-      "modeller": [
-        "Kling 3.0",
-        "MiniMax H3",
-        "Seedance 2.5",
-        "Wan 3.0",
-        "LTX 2.5 Fast",
-        "PixVerse 6",
-        "Genjutsu (hareket aktarımı)",
-        "Soul 2"
-      ],
-      "desen": [
-        "^[0-9a-f\\-]{30,}:[0-9a-fA-F]{20,}$"
-      ]
+     "ad": "key_id",
+     "etiket": "Key ID"
     },
     {
-      "anahtar": "openai",
-      "etiket": "OpenAI (ChatGPT/GPT/Sora)",
-      "kategoriler": [
-        "metin",
-        "görsel",
-        "ses",
-        "video"
-      ],
-      "eslesme": [
-        "openai",
-        "open ai",
-        "chatgpt",
-        "gpt",
-        "gpt-5",
-        "sora",
-        "dall-e",
-        "whisper"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://platform.openai.com/api-keys",
-      "adimlar": [
-        "platform.openai.com/api-keys adresine gir",
-        "'Create new secret key' bas",
-        "Anahtarı kopyala ve buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.openai.com/v1/models",
-        "basliklar": {
-          "Authorization": "Bearer {api_key}"
-        }
-      },
-      "maliyet": "Kullandıkça öde; GPT modellerinde token, Sora'da saniye başı ücretlendirme",
-      "desen": [
-        "^sk-(?!ant-|or-|car_)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_\\-]{20,}$"
-      ]
-    },
-    {
-      "anahtar": "anthropic",
-      "etiket": "Anthropic (Claude)",
-      "kategoriler": [
-        "metin"
-      ],
-      "eslesme": [
-        "anthropic",
-        "claude",
-        "claude 4",
-        "opus",
-        "sonnet"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://console.anthropic.com/settings/keys",
-      "adimlar": [
-        "console.anthropic.com → Settings → API Keys",
-        "'Create Key' bas",
-        "Anahtarı buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.anthropic.com/v1/models",
-        "basliklar": {
-          "x-api-key": "{api_key}",
-          "anthropic-version": "2023-06-01"
-        }
-      },
-      "maliyet": "Token başına; Claude modelleri arasında fiyat farkı var",
-      "desen": [
-        "^sk-ant-[A-Za-z0-9_\\-]{20,}$"
-      ]
-    },
-    {
-      "anahtar": "google",
-      "etiket": "Google AI (Gemini / Veo / Imagen)",
-      "kategoriler": [
-        "metin",
-        "görsel",
-        "video"
-      ],
-      "eslesme": [
-        "google",
-        "gemini",
-        "veo",
-        "veo 3",
-        "imagen",
-        "ai studio",
-        "google ai"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://aistudio.google.com/apikey",
-      "adimlar": [
-        "aistudio.google.com/apikey adresine gir",
-        "'Create API key' bas",
-        "Anahtarı buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
-      },
-      "maliyet": "Gemini'de ücretsiz kota var; Veo/video ücretli",
-      "desen": [
-        "^AIza[0-9A-Za-z_\\-]{30,}$"
-      ]
-    },
-    {
-      "anahtar": "fal",
-      "etiket": "fal.ai",
-      "kategoriler": [
-        "video",
-        "görsel",
-        "ses"
-      ],
-      "eslesme": [
-        "fal",
-        "fal.ai",
-        "falai"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://fal.ai/dashboard/keys",
-      "adimlar": [
-        "fal.ai/dashboard/keys adresine gir",
-        "Yeni anahtar oluştur",
-        "Buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://rest.alpha.fal.ai/tokens/",
-        "basliklar": {
-          "Authorization": "Key {api_key}"
-        }
-      },
-      "maliyet": "Model başına saniye/adet ücreti",
-      "desen": [
-        "^[0-9a-f\\-]{30,}:[0-9a-fA-F]{20,}$"
-      ]
-    },
-    {
-      "anahtar": "replicate",
-      "etiket": "Replicate",
-      "kategoriler": [
-        "video",
-        "görsel",
-        "metin",
-        "ses"
-      ],
-      "eslesme": [
-        "replicate",
-        "rep"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_token",
-          "etiket": "API token"
-        }
-      ],
-      "baglanti": "https://replicate.com/account/api-tokens",
-      "adimlar": [
-        "replicate.com/account/api-tokens",
-        "Token oluştur",
-        "Buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.replicate.com/v1/account",
-        "basliklar": {
-          "Authorization": "Bearer {api_token}"
-        }
-      },
-      "maliyet": "Model başına saniye ücreti",
-      "desen": [
-        "^r8_[A-Za-z0-9]{25,}$"
-      ]
-    },
-    {
-      "anahtar": "elevenlabs",
-      "etiket": "ElevenLabs (seslendirme)",
-      "kategoriler": [
-        "ses",
-        "klonlama"
-      ],
-      "eslesme": [
-        "elevenlabs",
-        "eleven labs",
-        "seslendirme",
-        "tts",
-        "voice"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://elevenlabs.io/app/settings/api-keys",
-      "adimlar": [
-        "elevenlabs.io → Profile → API Keys",
-        "Anahtar oluştur",
-        "Buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.elevenlabs.io/v1/user",
-        "basliklar": {
-          "xi-api-key": "{api_key}"
-        }
-      },
-      "maliyet": "Karakter başına; aylık kotalı planlar",
-      "desen": [
-        "^sk_[a-f0-9]{40,}$"
-      ]
-    },
-    {
-      "anahtar": "cartesia",
-      "etiket": "Cartesia (ses)",
-      "kategoriler": [
-        "ses"
-      ],
-      "eslesme": [
-        "cartesia",
-        "sonic",
-        "ses"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://play.cartesia.ai/keys",
-      "adimlar": [
-        "play.cartesia.ai/keys",
-        "Anahtar oluştur",
-        "Buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.cartesia.ai/voices",
-        "basliklar": {
-          "X-API-Key": "{api_key}",
-          "Cartesia-Version": "2024-06-10"
-        }
-      },
-      "maliyet": "Karakter/kredi başına",
-      "desen": [
-        "^sk_car_[A-Za-z0-9_\\-]{15,}$"
-      ]
-    },
-    {
-      "anahtar": "groq",
-      "etiket": "Groq (hızlı metin)",
-      "kategoriler": [
-        "metin"
-      ],
-      "eslesme": [
-        "groq",
-        "llama hızlı"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://console.groq.com/keys",
-      "adimlar": [
-        "console.groq.com/keys",
-        "Anahtar oluştur",
-        "Buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.groq.com/openai/v1/models",
-        "basliklar": {
-          "Authorization": "Bearer {api_key}"
-        }
-      },
-      "maliyet": "Çok ucuz; ücretsiz kotası da var",
-      "desen": [
-        "^gsk_[A-Za-z0-9]{30,}$"
-      ]
-    },
-    {
-      "anahtar": "openrouter",
-      "etiket": "OpenRouter (tek anahtarla yüzlerce model)",
-      "kategoriler": [
-        "metin",
-        "görsel"
-      ],
-      "eslesme": [
-        "openrouter",
-        "open router"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://openrouter.ai/keys",
-      "adimlar": [
-        "openrouter.ai/keys",
-        "'Create Key' bas",
-        "Buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://openrouter.ai/api/v1/key",
-        "basliklar": {
-          "Authorization": "Bearer {api_key}"
-        }
-      },
-      "maliyet": "Model başına; tek faturada toplanır",
-      "desen": [
-        "^sk-or-v1-[A-Za-z0-9]{32,}$"
-      ]
-    },
-    {
-      "anahtar": "xai",
-      "etiket": "xAI (Grok)",
-      "kategoriler": [
-        "metin",
-        "görsel"
-      ],
-      "eslesme": [
-        "xai",
-        "grok",
-        "x ai"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://console.x.ai/",
-      "adimlar": [
-        "console.x.ai → API Keys",
-        "Anahtar oluştur",
-        "Buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.x.ai/v1/models",
-        "basliklar": {
-          "Authorization": "Bearer {api_key}"
-        }
-      },
-      "maliyet": "Token başına",
-      "desen": [
-        "^xai-[A-Za-z0-9]{30,}$"
-      ]
-    },
-    {
-      "anahtar": "mistral",
-      "etiket": "Mistral",
-      "kategoriler": [
-        "metin",
-        "görsel"
-      ],
-      "eslesme": [
-        "mistral",
-        "mixtral"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://console.mistral.ai/api-keys",
-      "adimlar": [
-        "console.mistral.ai/api-keys",
-        "Anahtar oluştur",
-        "Buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.mistral.ai/v1/models",
-        "basliklar": {
-          "Authorization": "Bearer {api_key}"
-        }
-      },
-      "maliyet": "Token başına",
-      "desen": [
-        "^[A-Za-z0-9]{32}$"
-      ]
-    },
-    {
-      "anahtar": "deepgram",
-      "etiket": "Deepgram (konuşma→yazı)",
-      "kategoriler": [
-        "ses",
-        "transkript"
-      ],
-      "eslesme": [
-        "deepgram",
-        "transkript",
-        "stt",
-        "konuşma yazı"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_key",
-          "etiket": "API anahtarı"
-        }
-      ],
-      "baglanti": "https://console.deepgram.com/",
-      "adimlar": [
-        "console.deepgram.com → API Keys",
-        "Anahtar oluştur",
-        "Buraya yapıştır"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.deepgram.com/v1/projects",
-        "basliklar": {
-          "Authorization": "Token {api_key}"
-        }
-      },
-      "maliyet": "Ses dakikası başına",
-      "desen": [
-        "^[a-f0-9]{40}$"
-      ]
-    },
-    {
-      "anahtar": "ozel",
-      "etiket": "Özel / listede olmayan servis",
-      "kategoriler": [
-        "diğer"
-      ],
-      "eslesme": [
-        "özel",
-        "ozel",
-        "diğer",
-        "other",
-        "custom"
-      ],
-      "alanlar": [
-        {
-          "ad": "ad",
-          "etiket": "Servis adı"
-        },
-        {
-          "ad": "deger",
-          "etiket": "Anahtar"
-        }
-      ],
-      "baglanti": "",
-      "adimlar": [
-        "Servisin sitesine gir, API/developer bölümünden anahtarı al",
-        "Adını ve anahtarını buraya yaz"
-      ],
-      "dogrulama": {
-        "tip": "yok"
-      },
-      "maliyet": "—"
-    },
-    {
-      "anahtar": "huggingface",
-      "etiket": "Hugging Face",
-      "kategoriler": [
-        "yapay zeka",
-        "model indirme",
-        "hesap"
-      ],
-      "eslesme": [
-        "huggingface",
-        "hugging face",
-        "hf",
-        "hf token",
-        "access token",
-        "stable audio",
-        "yue2",
-        "diffrhythm",
-        "model indirme"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_token",
-          "etiket": "Access Token"
-        }
-      ],
-      "baglanti": "https://huggingface.co/settings/tokens",
-      "adimlar": [
-        "Sag ustten profiline gir → Settings → Access Tokens",
-        "New token → 'Read' yetkisini sec → olustur",
-        "Cikan hf_... dizesini buraya yapistir (bir daha gostermene gerek kalmaz)"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://huggingface.co/api/whoami-v2",
-        "basliklar": {
-          "Authorization": "Bearer {api_token}"
-        }
-      },
-      "maliyet": "Ücretsiz",
-      "modeller": [],
-      "desen": [
-        "^hf_[A-Za-z0-9]{20,}$"
-      ]
-    },
-    {
-      "anahtar": "github",
-      "etiket": "GitHub",
-      "kategoriler": [
-        "kod",
-        "depo",
-        "yedek"
-      ],
-      "eslesme": [
-        "github",
-        "git",
-        "gh",
-        "pat",
-        "personal access token",
-        "depo",
-        "yedek"
-      ],
-      "alanlar": [
-        {
-          "ad": "api_token",
-          "etiket": "Personal Access Token"
-        }
-      ],
-      "baglanti": "https://github.com/settings/tokens",
-      "adimlar": [
-        "github.com/settings/tokens/new (classic) sayfasina gir",
-        "Not: 'Lilit yedek' · Expiration: 90 gun veya No expiration · Scope: repo + workflow",
-        "Generate token → cikan ghp_... dizesini buraya yapistir (bir daha gostermene gerek kalmaz)"
-      ],
-      "dogrulama": {
-        "tip": "http",
-        "yontem": "GET",
-        "url": "https://api.github.com/user",
-        "basliklar": {
-          "Authorization": "Bearer {api_token}"
-        }
-      },
-      "maliyet": "Ücretsiz",
-      "modeller": [],
-      "desen": [
-        "^ghp_[A-Za-z0-9]{30,}$",
-        "^github_pat_[A-Za-z0-9_]{20,}$"
-      ]
+     "ad": "secret",
+     "etiket": "Secret"
     }
-  ],
-  "ortam_esleme": {
-    "OPENAI_API_KEY": [
-      "openai",
-      "api_key"
-    ],
-    "ANTHROPIC_API_KEY": [
-      "anthropic",
-      "api_key"
-    ],
-    "CLAUDE_API_KEY": [
-      "anthropic",
-      "api_key"
-    ],
-    "GEMINI_API_KEY": [
-      "google",
-      "api_key"
-    ],
-    "GOOGLE_API_KEY": [
-      "google",
-      "api_key"
-    ],
-    "GROQ_API_KEY": [
-      "groq",
-      "api_key"
-    ],
-    "OPENROUTER_API_KEY": [
-      "openrouter",
-      "api_key"
-    ],
-    "MISTRAL_API_KEY": [
-      "mistral",
-      "api_key"
-    ],
-    "XAI_API_KEY": [
-      "xai",
-      "api_key"
-    ],
-    "REPLICATE_API_TOKEN": [
-      "replicate",
-      "api_token"
-    ],
-    "ELEVENLABS_API_KEY": [
-      "elevenlabs",
-      "api_key"
-    ],
-    "ELEVEN_API_KEY": [
-      "elevenlabs",
-      "api_key"
-    ],
-    "CARTESIA_API_KEY": [
-      "cartesia",
-      "api_key"
-    ],
-    "DEEPGRAM_API_KEY": [
-      "deepgram",
-      "api_key"
-    ],
-    "FAL_KEY": [
-      "fal",
-      "api_key"
-    ],
-    "FAL_API_KEY": [
-      "fal",
-      "api_key"
-    ],
-    "HIGGSFIELD_KEY_ID": [
-      "higgsfield",
-      "key_id"
-    ],
-    "HIGGSFIELD_API_KEY": [
-      "higgsfield",
-      "secret"
-    ],
-    "HIGGSFIELD_API_SECRET": [
-      "higgsfield",
-      "secret"
-    ]
+   ],
+   "baglanti": "https://open.higgsfield.ai/api-keys",
+   "adimlar": [
+    "open.higgsfield.ai/api-keys adresine gir (console.higgsfield.ai de aynı yere çıkar)",
+    "Giriş yap — kayıtta 15 $ hediye bakiye + %15 indirim var",
+    "'Create API key' bas → Key ID ve Secret gösterilir",
+    "İkisini buradaki alanlara yapıştır (Secret bir daha gösterilmez, hemen kaydet)"
+   ],
+   "dogrulama": {
+    "tip": "higgsfield"
+   },
+   "maliyet": "Kling 3.0 ~0,042 $/sn · MiniMax H3 ~0,13 $/sn · Seedance 2.5 ~0,144 $/sn · Genjutsu ~0,159 $/sn (5 sn klip ≈ 0,20-0,70 $)",
+   "modeller": [
+    "Kling 3.0",
+    "MiniMax H3",
+    "Seedance 2.5",
+    "Wan 3.0",
+    "LTX 2.5 Fast",
+    "PixVerse 6",
+    "Genjutsu (hareket aktarımı)",
+    "Soul 2"
+   ],
+   "desen": [
+    "^[0-9a-f\\-]{30,}:[0-9a-fA-F]{20,}$"
+   ]
+  },
+  {
+   "anahtar": "openai",
+   "etiket": "OpenAI (ChatGPT/GPT/Sora)",
+   "kategoriler": [
+    "metin",
+    "görsel",
+    "ses",
+    "video"
+   ],
+   "eslesme": [
+    "openai",
+    "open ai",
+    "chatgpt",
+    "gpt",
+    "gpt-5",
+    "sora",
+    "dall-e",
+    "whisper"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://platform.openai.com/api-keys",
+   "adimlar": [
+    "platform.openai.com/api-keys adresine gir",
+    "'Create new secret key' bas",
+    "Anahtarı kopyala ve buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.openai.com/v1/models",
+    "basliklar": {
+     "Authorization": "Bearer {api_key}"
+    }
+   },
+   "maliyet": "Kullandıkça öde; GPT modellerinde token, Sora'da saniye başı ücretlendirme",
+   "desen": [
+    "^sk-(?!ant-|or-|car_)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_\\-]{20,}$"
+   ]
+  },
+  {
+   "anahtar": "anthropic",
+   "etiket": "Anthropic (Claude)",
+   "kategoriler": [
+    "metin"
+   ],
+   "eslesme": [
+    "anthropic",
+    "claude",
+    "claude 4",
+    "opus",
+    "sonnet"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://console.anthropic.com/settings/keys",
+   "adimlar": [
+    "console.anthropic.com → Settings → API Keys",
+    "'Create Key' bas",
+    "Anahtarı buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.anthropic.com/v1/models",
+    "basliklar": {
+     "x-api-key": "{api_key}",
+     "anthropic-version": "2023-06-01"
+    }
+   },
+   "maliyet": "Token başına; Claude modelleri arasında fiyat farkı var",
+   "desen": [
+    "^sk-ant-[A-Za-z0-9_\\-]{20,}$"
+   ]
+  },
+  {
+   "anahtar": "google",
+   "etiket": "Google AI (Gemini / Veo / Imagen)",
+   "kategoriler": [
+    "metin",
+    "görsel",
+    "video"
+   ],
+   "eslesme": [
+    "google",
+    "gemini",
+    "veo",
+    "veo 3",
+    "imagen",
+    "ai studio",
+    "google ai"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://aistudio.google.com/apikey",
+   "adimlar": [
+    "aistudio.google.com/apikey adresine gir",
+    "'Create API key' bas",
+    "Anahtarı buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+   },
+   "maliyet": "Gemini'de ücretsiz kota var; Veo/video ücretli",
+   "desen": [
+    "^AIza[0-9A-Za-z_\\-]{30,}$",
+    "^AQ\\.[A-Za-z0-9_\\-\\.]{20,}$"
+   ]
+  },
+  {
+   "anahtar": "fal",
+   "etiket": "fal.ai",
+   "kategoriler": [
+    "video",
+    "görsel",
+    "ses"
+   ],
+   "eslesme": [
+    "fal",
+    "fal.ai",
+    "falai"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://fal.ai/dashboard/keys",
+   "adimlar": [
+    "fal.ai/dashboard/keys adresine gir",
+    "Yeni anahtar oluştur",
+    "Buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://rest.alpha.fal.ai/tokens/",
+    "basliklar": {
+     "Authorization": "Key {api_key}"
+    }
+   },
+   "maliyet": "Model başına saniye/adet ücreti",
+   "desen": [
+    "^[0-9a-f\\-]{30,}:[0-9a-fA-F]{20,}$"
+   ]
+  },
+  {
+   "anahtar": "replicate",
+   "etiket": "Replicate",
+   "kategoriler": [
+    "video",
+    "görsel",
+    "metin",
+    "ses"
+   ],
+   "eslesme": [
+    "replicate",
+    "rep"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_token",
+     "etiket": "API token"
+    }
+   ],
+   "baglanti": "https://replicate.com/account/api-tokens",
+   "adimlar": [
+    "replicate.com/account/api-tokens",
+    "Token oluştur",
+    "Buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.replicate.com/v1/account",
+    "basliklar": {
+     "Authorization": "Bearer {api_token}"
+    }
+   },
+   "maliyet": "Model başına saniye ücreti",
+   "desen": [
+    "^r8_[A-Za-z0-9]{25,}$"
+   ]
+  },
+  {
+   "anahtar": "elevenlabs",
+   "etiket": "ElevenLabs (seslendirme)",
+   "kategoriler": [
+    "ses",
+    "klonlama"
+   ],
+   "eslesme": [
+    "elevenlabs",
+    "eleven labs",
+    "seslendirme",
+    "tts",
+    "voice"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://elevenlabs.io/app/settings/api-keys",
+   "adimlar": [
+    "elevenlabs.io → Profile → API Keys",
+    "Anahtar oluştur",
+    "Buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.elevenlabs.io/v1/user",
+    "basliklar": {
+     "xi-api-key": "{api_key}"
+    }
+   },
+   "maliyet": "Karakter başına; aylık kotalı planlar",
+   "desen": [
+    "^sk_[a-f0-9]{40,}$"
+   ]
+  },
+  {
+   "anahtar": "cartesia",
+   "etiket": "Cartesia (ses)",
+   "kategoriler": [
+    "ses"
+   ],
+   "eslesme": [
+    "cartesia",
+    "sonic",
+    "ses"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://play.cartesia.ai/keys",
+   "adimlar": [
+    "play.cartesia.ai/keys",
+    "Anahtar oluştur",
+    "Buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.cartesia.ai/voices",
+    "basliklar": {
+     "X-API-Key": "{api_key}",
+     "Cartesia-Version": "2024-06-10"
+    }
+   },
+   "maliyet": "Karakter/kredi başına",
+   "desen": [
+    "^sk_car_[A-Za-z0-9_\\-]{15,}$"
+   ]
+  },
+  {
+   "anahtar": "groq",
+   "etiket": "Groq (hızlı metin)",
+   "kategoriler": [
+    "metin"
+   ],
+   "eslesme": [
+    "groq",
+    "llama hızlı"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://console.groq.com/keys",
+   "adimlar": [
+    "console.groq.com/keys",
+    "Anahtar oluştur",
+    "Buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.groq.com/openai/v1/models",
+    "basliklar": {
+     "Authorization": "Bearer {api_key}"
+    }
+   },
+   "maliyet": "Çok ucuz; ücretsiz kotası da var",
+   "desen": [
+    "^gsk_[A-Za-z0-9]{30,}$"
+   ]
+  },
+  {
+   "anahtar": "openrouter",
+   "etiket": "OpenRouter (tek anahtarla yüzlerce model)",
+   "kategoriler": [
+    "metin",
+    "görsel"
+   ],
+   "eslesme": [
+    "openrouter",
+    "open router"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://openrouter.ai/keys",
+   "adimlar": [
+    "openrouter.ai/keys",
+    "'Create Key' bas",
+    "Buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://openrouter.ai/api/v1/key",
+    "basliklar": {
+     "Authorization": "Bearer {api_key}"
+    }
+   },
+   "maliyet": "Model başına; tek faturada toplanır",
+   "desen": [
+    "^sk-or-v1-[A-Za-z0-9]{32,}$"
+   ]
+  },
+  {
+   "anahtar": "xai",
+   "etiket": "xAI (Grok)",
+   "kategoriler": [
+    "metin",
+    "görsel"
+   ],
+   "eslesme": [
+    "xai",
+    "grok",
+    "x ai"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://console.x.ai/",
+   "adimlar": [
+    "console.x.ai → API Keys",
+    "Anahtar oluştur",
+    "Buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.x.ai/v1/models",
+    "basliklar": {
+     "Authorization": "Bearer {api_key}"
+    }
+   },
+   "maliyet": "Token başına",
+   "desen": [
+    "^xai-[A-Za-z0-9]{30,}$"
+   ]
+  },
+  {
+   "anahtar": "mistral",
+   "etiket": "Mistral",
+   "kategoriler": [
+    "metin",
+    "görsel"
+   ],
+   "eslesme": [
+    "mistral",
+    "mixtral"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://console.mistral.ai/api-keys",
+   "adimlar": [
+    "console.mistral.ai/api-keys",
+    "Anahtar oluştur",
+    "Buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.mistral.ai/v1/models",
+    "basliklar": {
+     "Authorization": "Bearer {api_key}"
+    }
+   },
+   "maliyet": "Token başına",
+   "desen": [
+    "^[A-Za-z0-9]{32}$"
+   ]
+  },
+  {
+   "anahtar": "deepgram",
+   "etiket": "Deepgram (konuşma→yazı)",
+   "kategoriler": [
+    "ses",
+    "transkript"
+   ],
+   "eslesme": [
+    "deepgram",
+    "transkript",
+    "stt",
+    "konuşma yazı"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://console.deepgram.com/",
+   "adimlar": [
+    "console.deepgram.com → API Keys",
+    "Anahtar oluştur",
+    "Buraya yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.deepgram.com/v1/projects",
+    "basliklar": {
+     "Authorization": "Token {api_key}"
+    }
+   },
+   "maliyet": "Ses dakikası başına",
+   "desen": [
+    "^[a-f0-9]{40}$"
+   ]
+  },
+  {
+   "anahtar": "ozel",
+   "etiket": "Özel / listede olmayan servis",
+   "kategoriler": [
+    "diğer"
+   ],
+   "eslesme": [
+    "özel",
+    "ozel",
+    "diğer",
+    "other",
+    "custom"
+   ],
+   "alanlar": [
+    {
+     "ad": "ad",
+     "etiket": "Servis adı"
+    },
+    {
+     "ad": "deger",
+     "etiket": "Anahtar"
+    }
+   ],
+   "baglanti": "",
+   "adimlar": [
+    "Servisin sitesine gir, API/developer bölümünden anahtarı al",
+    "Adını ve anahtarını buraya yaz"
+   ],
+   "dogrulama": {
+    "tip": "yok"
+   },
+   "maliyet": "—"
+  },
+  {
+   "anahtar": "huggingface",
+   "etiket": "Hugging Face",
+   "kategoriler": [
+    "yapay zeka",
+    "model indirme",
+    "hesap"
+   ],
+   "eslesme": [
+    "huggingface",
+    "hugging face",
+    "hf",
+    "hf token",
+    "access token",
+    "stable audio",
+    "yue2",
+    "diffrhythm",
+    "model indirme"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_token",
+     "etiket": "Access Token"
+    }
+   ],
+   "baglanti": "https://huggingface.co/settings/tokens",
+   "adimlar": [
+    "Sag ustten profiline gir → Settings → Access Tokens",
+    "New token → 'Read' yetkisini sec → olustur",
+    "Cikan hf_... dizesini buraya yapistir (bir daha gostermene gerek kalmaz)"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://huggingface.co/api/whoami-v2",
+    "basliklar": {
+     "Authorization": "Bearer {api_token}"
+    }
+   },
+   "maliyet": "Ücretsiz",
+   "modeller": [],
+   "desen": [
+    "^hf_[A-Za-z0-9]{20,}$"
+   ]
+  },
+  {
+   "anahtar": "github",
+   "etiket": "GitHub",
+   "kategoriler": [
+    "kod",
+    "depo",
+    "yedek"
+   ],
+   "eslesme": [
+    "github",
+    "git",
+    "gh",
+    "pat",
+    "personal access token",
+    "depo",
+    "yedek"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_token",
+     "etiket": "Personal Access Token"
+    }
+   ],
+   "baglanti": "https://github.com/settings/tokens",
+   "adimlar": [
+    "github.com/settings/tokens/new (classic) sayfasina gir",
+    "Not: 'Lilit yedek' · Expiration: 90 gun veya No expiration · Scope: repo + workflow",
+    "Generate token → cikan ghp_... dizesini buraya yapistir (bir daha gostermene gerek kalmaz)"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.github.com/user",
+    "basliklar": {
+     "Authorization": "Bearer {api_token}"
+    }
+   },
+   "maliyet": "Ücretsiz",
+   "modeller": [],
+   "desen": [
+    "^ghp_[A-Za-z0-9]{30,}$",
+    "^github_pat_[A-Za-z0-9_]{20,}$"
+   ]
+  },
+  {
+   "anahtar": "evren",
+   "etiket": "EVREN (SSB milli AI)",
+   "kategoriler": [
+    "llm",
+    "metin",
+    "embedding",
+    "yerli"
+   ],
+   "eslesme": [
+    "evren",
+    "evren api",
+    "ssb",
+    "milli yapay zeka",
+    "evren llm",
+    "deepseek v4.1 flash",
+    "glm-5.3"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API Anahtarı"
+    }
+   ],
+   "baglanti": "https://evren.ssyz.org.tr",
+   "adimlar": [
+    "evren.ssyz.org.tr → e-Devlet ile giriş",
+    "LLM Çıkarımı → 'API Anahtarı Oluştur' (sınıf: LLM Çıkarım)",
+    "evren_llm_ ile başlayan anahtarı kopyala, buraya yapıştır",
+    "Base URL: https://evren-llmapi.ssyz.org.tr/v1 (OpenAI uyumlu)",
+    "1 Kasım 2026'ya kadar ücretsiz; günde ~10M token"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://evren-llmapi.ssyz.org.tr/v1/models",
+    "basliklar": {
+     "Authorization": "Bearer {api_key}"
+    }
+   },
+   "maliyet": "1 Kasım 2026'ya kadar ücretsiz",
+   "desen": [
+    "^evren_llm_[A-Za-z0-9_\\-]{8,}$"
+   ]
+  },
+  {
+   "anahtar": "nvidia",
+   "etiket": "NVIDIA NIM (Nemotron / Mistral / DeepSeek)",
+   "kategoriler": [
+    "metin",
+    "görsel",
+    "video"
+   ],
+   "eslesme": [
+    "nvidia",
+    "nim",
+    "nemotron",
+    "build.nvidia",
+    "nvidia nim",
+    "nvidia api"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    }
+   ],
+   "baglanti": "https://build.nvidia.com/settings",
+   "adimlar": [
+    "build.nvidia.com → hesap oluştur / giriş yap",
+    "'Generate API Key' bas (kredi kartı gerekmez)",
+    "Anahtarı buraya yapıştır",
+    "Base URL: https://integrate.api.nvidia.com/v1 (OpenAI-uyumlu)"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://integrate.api.nvidia.com/v1/models",
+    "basliklar": {
+     "Authorization": "Bearer {api_key}"
+    }
+   },
+   "maliyet": "Geliştirme için ücretsiz (~40 istek/dk); production için AI Enterprise lisansı",
+   "modeller": [
+    "nemotron-3-ultra-550b-a55b",
+    "nemotron-3.5-super-vl-120b-a12b",
+    "nemotron-3.5-lightning-30b-a3b",
+    "mistral-large-4",
+    "deepseek-v4.1-flash",
+    "glm-5-3-flash",
+    "step-5-preview",
+    "nemotron-3.5-embed-8b"
+   ],
+   "desen": [
+    "^nvapi-[A-Za-z0-9_\\-]{20,}$"
+   ]
   }
+ ],
+ "ortam_esleme": {
+  "OPENAI_API_KEY": [
+   "openai",
+   "api_key"
+  ],
+  "ANTHROPIC_API_KEY": [
+   "anthropic",
+   "api_key"
+  ],
+  "CLAUDE_API_KEY": [
+   "anthropic",
+   "api_key"
+  ],
+  "GEMINI_API_KEY": [
+   "google",
+   "api_key"
+  ],
+  "GOOGLE_API_KEY": [
+   "google",
+   "api_key"
+  ],
+  "GROQ_API_KEY": [
+   "groq",
+   "api_key"
+  ],
+  "OPENROUTER_API_KEY": [
+   "openrouter",
+   "api_key"
+  ],
+  "MISTRAL_API_KEY": [
+   "mistral",
+   "api_key"
+  ],
+  "XAI_API_KEY": [
+   "xai",
+   "api_key"
+  ],
+  "REPLICATE_API_TOKEN": [
+   "replicate",
+   "api_token"
+  ],
+  "ELEVENLABS_API_KEY": [
+   "elevenlabs",
+   "api_key"
+  ],
+  "ELEVEN_API_KEY": [
+   "elevenlabs",
+   "api_key"
+  ],
+  "CARTESIA_API_KEY": [
+   "cartesia",
+   "api_key"
+  ],
+  "DEEPGRAM_API_KEY": [
+   "deepgram",
+   "api_key"
+  ],
+  "FAL_KEY": [
+   "fal",
+   "api_key"
+  ],
+  "FAL_API_KEY": [
+   "fal",
+   "api_key"
+  ],
+  "HIGGSFIELD_KEY_ID": [
+   "higgsfield",
+   "key_id"
+  ],
+  "HIGGSFIELD_API_KEY": [
+   "higgsfield",
+   "secret"
+  ],
+  "HIGGSFIELD_API_SECRET": [
+   "higgsfield",
+   "secret"
+  ]
+ }
 }
