@@ -169,6 +169,9 @@ def kaydet_ic(hizmet: str, alanlar: dict) -> tuple[bool, str]:
         return False, "bilinmeyen hizmet"
     gecerli = [a["ad"] for a in tanim["alanlar"]]
     temiz = {a: str(v).strip() for a, v in alanlar.items() if a in gecerli and str(v).strip()}
+    # Anahtar alanlarında boşluk/satır sonu olmaz: kopyalamadan gelen gizli satır kırıkları
+    # Authorization başlığını bozup "Invalid request headers" hatasına yol açıyor.
+    temiz = {a: re.sub(r"\s+", "", v) if ("key" in a or "token" in a) else v for a, v in temiz.items()}
     if not temiz:
         return False, "boş kayıt"
     temiz, oto_hata = _otomatik_tamamla(tanim, temiz)
