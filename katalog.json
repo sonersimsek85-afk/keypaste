@@ -740,6 +740,66 @@
    "desen": [
     "^nvapi-[A-Za-z0-9_\\-]{20,}$"
    ]
+  },
+  {
+   "anahtar": "cloudflare",
+   "etiket": "Cloudflare Workers AI (Llama/Qwen + STT/TTS)",
+   "kategoriler": [
+    "metin",
+    "görsel",
+    "ses",
+    "embedding"
+   ],
+   "eslesme": [
+    "cloudflare",
+    "workers ai",
+    "cf workers",
+    "cloudflare ai"
+   ],
+   "alanlar": [
+    {
+     "ad": "account_id",
+     "etiket": "Account ID"
+    },
+    {
+     "ad": "api_key",
+     "etiket": "API token"
+    }
+   ],
+   "baglanti": "https://dash.cloudflare.com/profile/api-tokens",
+   "adimlar": [
+    "dash.cloudflare.com/profile/api-tokens → Create Token",
+    "Custom token: izin 'Account → Workers AI → Read', Create",
+    "Token'ı api_key alanına yapıştır",
+    "Account ID'yi dash.cloudflare.com ana sayfasının sağ panelinden al → account_id alanı",
+    "REST: https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1/chat/completions"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/models/search?per_page=1",
+    "basliklar": {
+     "Authorization": "Bearer {api_key}"
+    }
+   },
+   "maliyet": "Ücretsiz 10.000 neuron/gün; fazlası 0,011 $/1.000 neuron",
+   "modeller": [
+    "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+    "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+    "@cf/qwen/qwq-32b",
+    "@cf/mistralai/mistral-small-3.1-24b-instruct",
+    "@cf/google/gemma-3-12b-it",
+    "@cf/moondream/moondream3.1-9B-A2B",
+    "@cf/deepgram/nova-3",
+    "@cf/myshell-ai/melotts",
+    "@cf/baai/bge-reranker-base"
+   ],
+   "desen": [
+    "^[A-Za-z0-9_\\-]{40}$"
+   ]
   }
  ],
  "ortam_esleme": {
