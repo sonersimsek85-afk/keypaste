@@ -57,7 +57,18 @@ Parolayı kaybedersen kayıtlar açılamaz — bu tasarım gereği. Parola hiçb
 > bozuk bir kasayı sessizce bırakmak yerine hata verir (veri kaybı yok, tekrar denemek yeterli).
 > Kendi makineni sınamak için: `kdf-kontrol`.
 
-## Kurulum (Linux)
+## Kurulum
+
+**Tek dosya (önerilen, Python gerekmez)**
+
+```bash
+# Linux — Releases'ten indirip servise bağlar
+curl -fsSL https://raw.githubusercontent.com/sonersimsek85-afk/keypaste/main/paket/kur.sh | bash
+
+# Windows — Releases'ten keypaste.exe indir, çift tıkla (tarayıcıda panel açılır)
+```
+
+**Kaynaktan (geliştirme)**
 
 ```bash
 git clone https://github.com/<kullanıcı>/keypaste.git
@@ -65,21 +76,27 @@ cd keypaste
 ./baslat.sh          # http://127.0.0.1:8789
 ```
 
-Kalıcı servis (systemd, kullanıcı servisi):
+**Kendi binary'ni derleme**
 
 ```bash
-mkdir -p ~/.config/systemd/user
-sed "s|%h|\$HOME|" > ~/.config/systemd/user/keypaste.service <<'EOF'
-[Unit]
-Description=KeyPaste - yerel AI API anahtar kasasi
-[Service]
-ExecStart=%h/.local/share/keypaste/baslat.sh
-Restart=on-failure
-[Install]
-WantedBy=default.target
-EOF
-systemctl --user daemon-reload && systemctl --user enable --now keypaste.service
+uv pip install pyinstaller fastapi "uvicorn[standard]" cryptography
+python -m PyInstaller paket/keypaste.spec --noconfirm   # → dist/keypaste
 ```
+
+> `.github/workflows/paket.yml` Linux + Windows binary'lerini derler; `git tag vX.Y.Z` ile
+> Release'e de yükler.
+
+## Kasa yedekleme ve yeni makine
+
+Kasa dosyası AES-256-GCM ile şifreli olduğu için **özel (private) bir depoda** saklanabilir;
+depoda düz metin sır bulunmaz. Araç token'ı (`~/.config/keypaste/arac.token`) asla yedeklenmez.
+
+```bash
+./kasa-yedek     # şifreli kasayı ~/Belgeler/keypaste-lilit deposuna commit + push
+./kasa-gel       # yeni makinede: depoyu klonlar, kasayı yerine koyar, servisi yeniler
+```
+
+Yeni makinede tek gereken **master parolan** — panelden girince anahtarlar açılır.
 
 ## Araçlardan anahtar okuma
 

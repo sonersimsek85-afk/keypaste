@@ -8,7 +8,7 @@ Katalog: ~/.local/share/keypaste/katalog.json
 Güvenlik: anahtar değeri hiçbir HTTP yanıtında dönmez; panelde maskeli gösterilir.
 """
 from __future__ import annotations
-import json, os, re, secrets, stat, urllib.error, urllib.request
+import json, os, re, secrets, stat, sys, urllib.error, urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -19,7 +19,20 @@ from pydantic import BaseModel
 from kasa import Kasa, KasaHatasi, KasaKilitli, parola_guclu_mu
 
 KOK = Path.home() / ".local/share/keypaste"
-KATALOG = KOK / "katalog.json"
+
+
+def _kaynak_dir() -> Path:
+    """arayuz.html/katalog.json nerede? Tek dosya (PyInstaller) pakette _MEIPASS,
+    kaynak ağacında dosyanın yanı, kurulu düzende ~/.local/share/keypaste."""
+    adaylar = [Path(getattr(sys, "_MEIPASS", "")) if getattr(sys, "_MEIPASS", "") else None,
+               Path(__file__).resolve().parent, KOK]
+    for d in adaylar:
+        if d and (d / "katalog.json").exists():
+            return d
+    return KOK
+
+
+KATALOG = _kaynak_dir() / "katalog.json"
 DEPO = Path.home() / ".config/keypaste/anahtarlar.json"
 # Şifreli kasa (v0.3). KEYPASTE_DIZIN ile test/çoklu kurulum için dizin değiştirilebilir.
 KASA = Kasa(dizin=os.environ.get("KEYPASTE_DIZIN"))
@@ -303,7 +316,7 @@ def env_tara(kok: Path) -> list[dict]:
 
 @app.get("/", response_class=HTMLResponse)
 def kok():
-    return (KOK / "arayuz.html").read_text(encoding="utf-8")
+    return (_kaynak_dir() / "arayuz.html").read_text(encoding="utf-8")
 
 
 @app.get("/api/hizmetler")

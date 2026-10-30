@@ -1,0 +1,67 @@
+name: paket
+
+# Linux (keypaste) + Windows (keypaste.exe) tek dosya derlemesi.
+# Elle: Actions → paket → Run workflow.  Etiketle: git tag v0.3.2 && git push --tags → Release'e ekler.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  derle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            ad: keypaste-linux-x64
+          - os: windows-latest
+            ad: keypaste-windows-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Bağımlılıklar
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install fastapi "uvicorn[standard]" cryptography pyinstaller
+
+      - name: Derle
+        run: python -m PyInstaller paket/keypaste.spec --noconfirm
+
+      - name: Sağlama toplamı
+        shell: bash
+        run: |
+          if [ -f dist/keypaste.exe ]; then
+            sha256sum dist/keypaste.exe > dist/SHA256SUMS.txt
+          else
+            sha256sum dist/keypaste > dist/SHA256SUMS.txt
+          fi
+          cat dist/SHA256SUMS.txt
+
+      - name: Artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.ad }}
+          path: |
+            dist/keypaste
+            dist/keypaste.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Release'e ekle (yalnız etiketle)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/keypaste
+            dist/keypaste.exe
+            dist/SHA256SUMS.txt

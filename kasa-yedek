@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# kasa-yedek — şifreli KeyPaste kasasını özel (private) GitHub deposuna gönderir.
+#
+#   kasa-yedek            # kopyala + commit + push
+#   kasa-yedek --sessiz   # sadece değişiklik varsa çıktı ver
+#
+# Kasa dosyası AES-256-GCM ile şifreli olduğu için depoda düz metin sır bulunmaz.
+# Araç token'ı (~/.config/keypaste/arac.token) ASLA kopyalanmaz.
+set -euo pipefail
+
+KASA="${KEYPASTE_KASA:-$HOME/.config/keypaste/anahtarlar.kasa.json}"
+DEPO="${KEYPASTE_YEDEK_DEPO:-$HOME/Belgeler/keypaste-lilit}"
+DOSYA="anahtarlar.kasa.json"
+SESSIZ=0
+[[ "${1:-}" == "--sessiz" ]] && SESSIZ=1
+
+[[ -f "$KASA" ]] || { echo "✗ kasa bulunamadı: $KASA" >&2; exit 1; }
+
+if [[ ! -d "$DEPO/.git" ]]; then
+  echo "✗ yedek deposu yok: $DEPO" >&2
+  echo "  önce: git clone git@github.com:sonersimsek85-afk/keypaste-lilit.git \"$DEPO\"" >&2
+  exit 1
+fi
+
+install -m 600 "$KASA" "$DEPO/$DOSYA"
+cd "$DEPO"
+
+if git diff --quiet -- "$DOSYA"; then
+  [[ $SESSIZ -eq 1 ]] || echo "• değişiklik yok — yedek güncel"
+  exit 0
+fi
+
+git add "$DOSYA"
+git -c user.name="KeyPaste" -c user.email="keypaste@local" \
+    commit -q -m "kasa yedeği: $(date '+%Y-%m-%d %H:%M') · $(python3 - "$DOSYA" <<'PY'
+import json,sys
+try:
+    d=json.load(open(sys.argv[1]))
+    print(f"{len(d.get('hizmetler', d) or {})} kayıt")
+except Exception:
+    print("kayıt sayısı okunamadı")
+PY
+)"
+git push -q origin HEAD
+
+[[ $SESSIZ -eq 1 ]] || echo "✓ kasa yedeklendi → $(git remote get-url origin)"

@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# kasa-gel — şifreli kasayı özel yedek deposundan bu makineye getirir (yeni kurulum).
+#
+#   kasa-gel            # depo yoksa klonlar, kasayı yerine koyar, servisi yeniler
+#   kasa-gel --sadece   # yalnız kopyala (servise dokunma)
+#
+# Sonra panelden MASTER PAROLANI girmen gerekir; anahtarlar o anda açılır.
+set -euo pipefail
+
+DEPO="${KEYPASTE_YEDEK_DEPO:-$HOME/Belgeler/keypaste-lilit}"
+HEDEF_DIZIN="$HOME/.config/keypaste"
+HEDEF="$HEDEF_DIZIN/anahtarlar.kasa.json"
+UZAK="${KEYPASTE_YEDEK_URL:-git@github.com:sonersimsek85-afk/keypaste-lilit.git}"
+
+if [[ ! -d "$DEPO/.git" ]]; then
+  echo "→ yedek deposu klonlanıyor: $UZAK"
+  mkdir -p "$(dirname "$DEPO")"
+  git clone "$UZAK" "$DEPO"
+else
+  echo "→ depo güncelleniyor"
+  git -C "$DEPO" pull --ff-only -q || echo "⚠ pull başarısız — yerel kopya kullanılacak"
+fi
+
+[[ -f "$DEPO/anahtarlar.kasa.json" ]] || { echo "✗ depoda kasa dosyası yok" >&2; exit 1; }
+
+if [[ -f "$HEDEF" ]]; then
+  yedek="$HEDEF.yedek-$(date +%Y%m%d-%H%M%S)"
+  install -m 600 "$HEDEF" "$yedek"
+  echo "• mevcut kasa yedeklendi: $yedek"
+fi
+
+mkdir -p "$HEDEF_DIZIN"
+install -m 600 "$DEPO/anahtarlar.kasa.json" "$HEDEF"
+echo "✓ kasa yerleştirildi: $HEDEF"
+
+if [[ "${1:-}" != "--sadece" ]] && systemctl --user list-unit-files 2>/dev/null | grep -q '^keypaste.service'; then
+  systemctl --user restart keypaste.service
+  echo "✓ servis yenilendi"
+fi
+
+echo "→ panel: http://127.0.0.1:8789  · master parolanı gir, anahtarlar açılır"
