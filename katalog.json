@@ -798,6 +798,7 @@
     "@cf/baai/bge-reranker-base"
    ],
    "desen": [
+    "^(cfut_|cfat_)[A-Za-z0-9_\\-]{40,}$",
     "^[A-Za-z0-9_\\-]{40}$"
    ],
    "otomatik": [
@@ -812,8 +813,8 @@
       0,
       "id"
      ],
-     "uzunluk": 40,
-     "kaynak_alan": "api_key"
+     "kaynak_alan": "api_key",
+     "desen": "^(cfut_|cfat_|cfk_)?[A-Za-z0-9_\\-]{40,}$"
     }
    ]
   }

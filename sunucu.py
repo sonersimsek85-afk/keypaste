@@ -123,12 +123,19 @@ def _otomatik_tamamla(tanim: dict, alanlar: dict) -> tuple[dict, dict]:
             hatalar[alan] = "eksik alan"
             continue
         beklenen = oto.get("uzunluk")
-        if beklenen:
-            ham = str(alanlar.get(oto.get("kaynak_alan") or "api_key") or "")
-            if len(ham) != beklenen:
-                hatalar[alan] = (f"anahtar {beklenen} karakter olmalı, {len(ham)} geldi — "
-                                 "kopyalama eksik ya da yanlış türde anahtar (Global API Key değil, API Token)")
-                continue
+        ham_anahtar = str(alanlar.get(oto.get("kaynak_alan") or "api_key") or "")
+        if beklenen and len(ham_anahtar) != beklenen:
+            hatalar[alan] = (f"anahtar {beklenen} karakter olmalı, {len(ham_anahtar)} geldi — "
+                             "kopyalama eksik ya da yanlış türde anahtar (Global API Key değil, API Token)")
+            continue
+        desen = oto.get("desen")
+        if desen and not re.search(desen, ham_anahtar):
+            hatalar[alan] = "anahtar biçimi tanınmadı — eksik kopyalanmış olabilir"
+            continue
+        if ham_anahtar.startswith("cfk_"):
+            hatalar[alan] = ("bu bir Global API Key (cfk_) — Cloudflare panelinde API Tokens → "
+                             "'Workers AI' şablonuyla scoped token (cfut_) oluştur")
+            continue
         try:
             istek = urllib.request.Request(url, headers=basliklar)
             with urllib.request.urlopen(istek, timeout=10) as y:
@@ -140,6 +147,10 @@ def _otomatik_tamamla(tanim: dict, alanlar: dict) -> tuple[dict, dict]:
             except Exception:
                 msj = f"HTTP {h.code}"
             hatalar[alan] = msj
+            if "Invalid access token" in msj:
+                hatalar[alan] = "token geçersiz (Cloudflare reddetti) — panelden yeni token oluştur"
+            elif "Invalid request headers" in msj:
+                hatalar[alan] = "anahtar başlığı bozuk — token'ı Copy butonuyla yeniden kopyala (boşluk/satır olmasın)"
             continue
         except Exception as h:
             hatalar[alan] = str(h) or h.__class__.__name__
