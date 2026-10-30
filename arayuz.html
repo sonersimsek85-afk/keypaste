@@ -297,6 +297,17 @@
 let HIZMETLER = [], SORGU = '', TARAMA = [], KASA = {}, SAYAC = null;
 const el = id => document.getElementById(id);
 
+/* --- yarım kalan form taslağı: sekme değişse, sayfa yenilense de yazılan kaybolmaz --- */
+const TASLAK_ANAHTAR = 'keypaste-taslak';
+function taslakOku(){ try { return JSON.parse(localStorage.getItem(TASLAK_ANAHTAR) || '{}'); } catch(e){ return {}; } }
+function taslakYaz(t){ try { localStorage.setItem(TASLAK_ANAHTAR, JSON.stringify(t)); } catch(e){} }
+function taslakAlan(hizmet, alan, deger){
+  const t = taslakOku(); t[hizmet] = t[hizmet] || {};
+  if (deger) t[hizmet][alan] = deger; else delete t[hizmet][alan];
+  if (!Object.keys(t[hizmet]).length) delete t[hizmet];
+  taslakYaz(t);
+}
+
 /* --- 423 (kasa kilitli) yanıtını merkezde yakala --- */
 async function api(yol, secenek){
   const r = await fetch(yol, secenek);
@@ -344,12 +355,16 @@ function puanla(h, q){
 
 function ciz(){
   const q = SORGU.toLowerCase();
-  /* yeniden çizim kullanıcının yazdığını silmesin: önce alanları topla */
-  const taslak = {};
+  /* yeniden çizim kullanıcının yazdığını silmesin: kayıtlı taslak + kutudaki değerler */
+  const odak = document.activeElement;
+  const odakBilgi = odak && odak.matches && odak.matches('input[data-alan]')
+      ? { hizmet: odak.closest('.kart[data-hizmet]')?.dataset.hizmet, alan: odak.dataset.alan,
+          imlec: odak.selectionStart } : null;
+  const taslak = taslakOku();
   el('liste').querySelectorAll('.kart[data-hizmet]').forEach(k => {
-    const alanlar = {};
-    k.querySelectorAll('input[data-alan]').forEach(i => { if (i.value) alanlar[i.dataset.alan] = i.value; });
-    if (Object.keys(alanlar).length) taslak[k.dataset.hizmet] = alanlar;
+    k.querySelectorAll('input[data-alan]').forEach(i => {
+      if (i.value) { taslak[k.dataset.hizmet] = taslak[k.dataset.hizmet] || {}; taslak[k.dataset.hizmet][i.dataset.alan] = i.value; }
+    });
   });
   let gorunen = HIZMETLER.filter(h => !q || puanla(h, q) > 0);
   if (q) gorunen = gorunen.slice().sort((a, b) => puanla(b, q) - puanla(a, q));
@@ -366,6 +381,13 @@ function ciz(){
       if (kutu) kutu.hidden = false;
     });
   });
+  taslakYaz(taslak);  /* kutudan toplanan değerler de kalıcı olsun */
+  /* imleç aynı alanda kalsın */
+  if (odakBilgi && odakBilgi.hizmet){
+    const k = el('k-' + odakBilgi.hizmet);
+    const i = k && k.querySelector(`input[data-alan="${odakBilgi.alan}"]`);
+    if (i){ i.focus(); try { const n = i.value.length; i.setSelectionRange(n, n); } catch(e){} }
+  }
   el('liste').querySelectorAll('button[data-islem]').forEach(b => b.onclick = () => islem(b));
   /* otomatik alanı elle girmek isteyenler için küçük bağlantı */
   el('liste').querySelectorAll('[data-oto-ac]').forEach(a => a.onclick = (ev) => {
@@ -663,10 +685,18 @@ async function islem(dugme){
     sonuc.textContent = (r.ok ? '✓ ' : '✗ ') + (r.mesaj || r.hata || '');
     if (r.ok && islem !== 'dene'){
       kart.querySelectorAll('input[data-alan]').forEach(i => { i.value = ''; });  /* kaydedilen değer kutuda kalmasın */
+      const t = taslakOku(); delete t[hizmet]; taslakYaz(t);                        /* taslak da temizlenir */
       setTimeout(veriYukle, 600);
     }
   }catch(e){ sonuc.className='sonuc hata'; sonuc.textContent='✗ ' + e.message; }
 }
+
+/* yazarken/yapıştırırken alanı hemen taslağa yaz (sekme değişse bile kaybolmaz) */
+el('liste').addEventListener('input', e => {
+  const i = e.target.closest('input[data-alan]'); if (!i) return;
+  const kart = i.closest('.kart[data-hizmet]'); if (!kart) return;
+  taslakAlan(kart.dataset.hizmet, i.dataset.alan, i.value);
+});
 
 /* --- arama --- */
 let zz;
