@@ -344,10 +344,28 @@ function puanla(h, q){
 
 function ciz(){
   const q = SORGU.toLowerCase();
+  /* yeniden çizim kullanıcının yazdığını silmesin: önce alanları topla */
+  const taslak = {};
+  el('liste').querySelectorAll('.kart[data-hizmet]').forEach(k => {
+    const alanlar = {};
+    k.querySelectorAll('input[data-alan]').forEach(i => { if (i.value) alanlar[i.dataset.alan] = i.value; });
+    if (Object.keys(alanlar).length) taslak[k.dataset.hizmet] = alanlar;
+  });
   let gorunen = HIZMETLER.filter(h => !q || puanla(h, q) > 0);
   if (q) gorunen = gorunen.slice().sort((a, b) => puanla(b, q) - puanla(a, q));
   el('liste').innerHTML = gorunen.length ? gorunen.map(kartHtml).join('')
       : '<div class="panel">Eşleşen hizmet yok — "Özel / listede olmayan servis" kartından serbest kayıt yapabilirsin.</div>';
+  /* yazılanları geri koy */
+  Object.entries(taslak).forEach(([hizmet, alanlar]) => {
+    const k = el('k-' + hizmet); if (!k) return;
+    Object.entries(alanlar).forEach(([ad, deger]) => {
+      const i = k.querySelector(`input[data-alan="${ad}"]`);
+      if (!i) return;
+      i.value = deger;
+      const kutu = i.closest('[data-oto-kutu]');
+      if (kutu) kutu.hidden = false;
+    });
+  });
   el('liste').querySelectorAll('button[data-islem]').forEach(b => b.onclick = () => islem(b));
   /* otomatik alanı elle girmek isteyenler için küçük bağlantı */
   el('liste').querySelectorAll('[data-oto-ac]').forEach(a => a.onclick = (ev) => {
@@ -643,7 +661,10 @@ async function islem(dugme){
     const r = await (await api(yol, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(govde)})).json();
     sonuc.className = 'sonuc ' + (r.ok ? 'ok' : 'hata');
     sonuc.textContent = (r.ok ? '✓ ' : '✗ ') + (r.mesaj || r.hata || '');
-    if (r.ok && islem !== 'dene') setTimeout(veriYukle, 600);
+    if (r.ok && islem !== 'dene'){
+      kart.querySelectorAll('input[data-alan]').forEach(i => { i.value = ''; });  /* kaydedilen değer kutuda kalmasın */
+      setTimeout(veriYukle, 600);
+    }
   }catch(e){ sonuc.className='sonuc hata'; sonuc.textContent='✗ ' + e.message; }
 }
 

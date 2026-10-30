@@ -188,16 +188,13 @@ def kaydet_ic(hizmet: str, alanlar: dict) -> tuple[bool, str]:
     d = depo_oku()
     mevcut = (d.get(hizmet) or {}).get("alanlar") or {}
     mevcut.update(temiz)
-    eksik = [a for a in gecerli if a not in mevcut]
-    if eksik:
-        oto = {o.get("alan") for o in (tanim.get("otomatik") or [])}
-        kalan = set(eksik) & oto
-        if kalan:
-            neden = "; ".join(f"{a}: {oto_hata.get(a, 'okunamadı')}" for a in sorted(kalan))
-            return False, f"anahtar doğrulanamadı ({neden})"
-        return False, f"eksik alan(lar): {', '.join(eksik)}"
+    # Kısmi kayıt: kullanıcı alanları tek tek girebilsin (ID'yi gir-kaydet, sonra anahtarı gir-kaydet).
     d[hizmet] = {"alanlar": mevcut, "guncelleme": datetime.now().strftime("%Y-%m-%d %H:%M")}
     depo_yaz(d)
+    eksik = [a for a in gecerli if a not in mevcut]
+    if eksik:
+        neden = "; ".join(f"{a}: {oto_hata[a]}" for a in eksik if oto_hata.get(a))
+        return True, f"kısmen kaydedildi — eksik: {', '.join(eksik)}" + (f" ({neden})" if neden else "")
     return True, "kaydedildi"
 
 
