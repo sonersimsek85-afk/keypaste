@@ -222,7 +222,11 @@ def kok():
 
 @app.get("/api/hizmetler")
 def api_hizmetler():
-    d = depo_oku()
+    # Kasa kilitliyken de KATALOG gösterilir: kayıt/önizleme alanları boş gelir, sır sızmaz.
+    try:
+        d = depo_oku()
+    except KasaKilitli:
+        d = {}
     cikti = []
     for h in katalog_oku()["hizmetler"]:
         kayit = (d.get(h["anahtar"]) or {}).get("alanlar") or {}

@@ -354,7 +354,8 @@ function ciz(){
 
 async function veriYukle(){
   const d = await (await api('/api/hizmetler')).json();
-  HIZMETLER = d.hizmetler; el('surum').textContent = 'v' + d.surum;
+  HIZMETLER = d.hizmetler || [];
+  el('surum').textContent = 'v' + (d.surum || '?');
   el('katalogSayi').textContent = HIZMETLER.length + ' hizmet'; ciz();
   const dd = await (await api('/api/durum')).json();
   el('depoDurum') && (el('depoDurum').textContent = '');
@@ -386,12 +387,15 @@ function kilitGoster(mod){
 async function kasaDurumYukle(){
   const d = await (await fetch('/api/kasa/durum')).json();
   KASA = d;
-  if (!d.kurulu){ kilitGoster('kur'); return; }
-  if (d.kilitli){ kilitGoster('ac'); return; }
+  if (!d.kurulu){ veriYukle(); kilitGoster('kur'); return; }
+  if (d.kilitli){ veriYukle(); kilitGoster('ac'); return; }
   kilitGizle();
   await veriYukle();
   sayacBasla();
 }
+
+// Katalog güncellenirse (yeni hizmet eklendi) sekmeye dönünce kendini tazeler.
+window.addEventListener('focus', () => { veriYukle().catch(() => {}); });
 
 function sayacBasla(){
   clearInterval(SAYAC);
