@@ -104,12 +104,14 @@ def _json_yolu(veri, yol):
     return veri
 
 
-def _otomatik_tamamla(tanim: dict, alanlar: dict) -> dict:
+def _otomatik_tamamla(tanim: dict, alanlar: dict) -> tuple[dict, dict]:
     """Katalogdaki 'otomatik' alanları sağlayıcıdan kendisi bulur (ör. Cloudflare account_id).
 
     Anahtar elde olduğunda ikinci bir kimlik alanını kullanıcıya sormamak için:
     alan boşsa tanımdaki uca token'la gidilir, JSON yolundan değer çekilir.
+    Dönüş: (alanlar, {alan: hata_mesajı})
     """
+    hatalar: dict = {}
     for oto in tanim.get("otomatik") or []:
         alan = oto.get("alan")
         if not alan or alanlar.get(alan):
@@ -118,17 +120,36 @@ def _otomatik_tamamla(tanim: dict, alanlar: dict) -> dict:
             url = (oto.get("url") or "").format(**alanlar)
             basliklar = {k: str(v).format(**alanlar) for k, v in (oto.get("basliklar") or {}).items()}
         except (KeyError, IndexError):
+            hatalar[alan] = "eksik alan"
             continue
+        beklenen = oto.get("uzunluk")
+        if beklenen:
+            ham = str(alanlar.get(oto.get("kaynak_alan") or "api_key") or "")
+            if len(ham) != beklenen:
+                hatalar[alan] = (f"anahtar {beklenen} karakter olmalı, {len(ham)} geldi — "
+                                 "kopyalama eksik ya da yanlış türde anahtar (Global API Key değil, API Token)")
+                continue
         try:
             istek = urllib.request.Request(url, headers=basliklar)
             with urllib.request.urlopen(istek, timeout=10) as y:
                 veri = json.loads(y.read().decode("utf-8", "ignore"))
-        except Exception:
+        except urllib.error.HTTPError as h:
+            try:
+                govde = json.loads(h.read().decode("utf-8", "ignore"))
+                msj = "; ".join(x.get("message", "") for x in (govde.get("errors") or [])) or f"HTTP {h.code}"
+            except Exception:
+                msj = f"HTTP {h.code}"
+            hatalar[alan] = msj
+            continue
+        except Exception as h:
+            hatalar[alan] = str(h) or h.__class__.__name__
             continue
         deger = _json_yolu(veri, oto.get("yol") or [])
         if deger:
             alanlar[alan] = str(deger)
-    return alanlar
+        else:
+            hatalar[alan] = "yanıtta bulunamadı (hesap erişimi yok olabilir)"
+    return alanlar, hatalar
 
 
 def kaydet_ic(hizmet: str, alanlar: dict) -> tuple[bool, str]:
@@ -139,15 +160,17 @@ def kaydet_ic(hizmet: str, alanlar: dict) -> tuple[bool, str]:
     temiz = {a: str(v).strip() for a, v in alanlar.items() if a in gecerli and str(v).strip()}
     if not temiz:
         return False, "boş kayıt"
-    temiz = _otomatik_tamamla(tanim, temiz)
+    temiz, oto_hata = _otomatik_tamamla(tanim, temiz)
     d = depo_oku()
     mevcut = (d.get(hizmet) or {}).get("alanlar") or {}
     mevcut.update(temiz)
     eksik = [a for a in gecerli if a not in mevcut]
     if eksik:
         oto = {o.get("alan") for o in (tanim.get("otomatik") or [])}
-        if set(eksik) & oto:
-            return False, "anahtar doğrulanamadı — otomatik alan anahtardan okunamadı (token geçerli mi?)"
+        kalan = set(eksik) & oto
+        if kalan:
+            neden = "; ".join(f"{a}: {oto_hata.get(a, 'okunamadı')}" for a in sorted(kalan))
+            return False, f"anahtar doğrulanamadı ({neden})"
         return False, f"eksik alan(lar): {', '.join(eksik)}"
     d[hizmet] = {"alanlar": mevcut, "guncelleme": datetime.now().strftime("%Y-%m-%d %H:%M")}
     depo_yaz(d)
