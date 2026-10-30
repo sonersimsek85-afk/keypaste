@@ -305,9 +305,11 @@ async function api(yol, secenek){
 }
 
 function kartHtml(h){
-  const alanlar = h.alanlar.map(a => `<div class="alan"><label>${a.etiket}</label>
+  const oto = new Set(h.otomatik || []);
+  const alanlar = h.alanlar.filter(a => !oto.has(a.ad)).map(a => `<div class="alan"><label>${a.etiket}</label>
       <input type="password" data-alan="${a.ad}"
-        placeholder="${h.onizleme[a.ad] ? 'kayıtlı: ' + h.onizleme[a.ad] : 'değer gir'}" autocomplete="off" spellcheck="false"></div>`).join('');
+        placeholder="${h.onizleme[a.ad] ? 'kayıtlı: ' + h.onizleme[a.ad] : 'değer gir'}" autocomplete="off" spellcheck="false"></div>`).join('')
+    + (oto.size ? `<div class="maliyet">${[...oto].join(', ')} anahtardan otomatik bulunur — doldurmana gerek yok.</div>` : '');
   const adimlar = (h.adimlar || []).length
       ? `<details class="detay"><summary>Nasıl alınır · ${h.adimlar.length} adım</summary>
            <ol class="adimlar">${h.adimlar.map(s => `<li>${s}</li>`).join('')}</ol></details>` : '';

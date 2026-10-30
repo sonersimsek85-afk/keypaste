@@ -315,6 +315,7 @@ def api_hizmetler():
             "maliyet": h.get("maliyet", ""), "modeller": h.get("modeller", []),
             "eslesme": h.get("eslesme", []),
             "kayitli": bool(kayit), "onizleme": {a: maskele(v) for a, v in kayit.items()},
+            "otomatik": [o.get("alan") for o in (h.get("otomatik") or []) if o.get("alan")],
             "guncelleme": (d.get(h["anahtar"]) or {}).get("guncelleme", ""),
             "test_var": (h.get("dogrulama") or {}).get("tip", "yok") != "yok",
             "tanima_var": bool(h.get("desen")),
