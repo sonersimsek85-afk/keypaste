@@ -523,6 +523,46 @@
    ]
   },
   {
+   "anahtar": "opencode-zen",
+   "etiket": "OpenCode Zen / Console (kredi ile model API)",
+   "kategoriler": [
+    "llm",
+    "metin"
+   ],
+   "eslesme": [
+    "opencode",
+    "open code",
+    "zen",
+    "opencode zen",
+    "opencode go",
+    "oc_sk"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı (oc_sk_...)"
+    }
+   ],
+   "baglanti": "https://opencode.ai/console",
+   "adimlar": [
+    "opencode.ai/console → giriş yap, krediyi doğrula",
+    "Account → Personal API keys → Add API key → Workspace seç, oluştur",
+    "oc_sk_ ile başlayan anahtar bir kez gösterilir; kopyala, buraya yapıştır ve kaydet"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://opencode.ai/inference/v1/models",
+    "basliklar": {
+     "Authorization": "Bearer {api_key}"
+    }
+   },
+   "maliyet": "Zen: kullandıkça öde, krediden düşer (bakiye bitince 402). Go ayrı aylık aboneliktir.",
+   "desen": [
+    "^oc_sk_[A-Za-z0-9_-]{20,}$"
+   ]
+  },
+  {
    "anahtar": "ozel",
    "etiket": "Özel / listede olmayan servis",
    "kategoriler": [
@@ -674,7 +714,7 @@
     "LLM Çıkarımı → 'API Anahtarı Oluştur' (sınıf: LLM Çıkarım)",
     "evren_llm_ ile başlayan anahtarı kopyala, buraya yapıştır",
     "Base URL: https://evren-llmapi.ssyz.org.tr/v1 (OpenAI uyumlu)",
-    "1 Kasım 2026'ya kadar ücretsiz; günde ~10M token"
+    "1 Aralık 2026'ya kadar ücretsiz; günde 15M token (03.00 TSİ yenilenir)"
    ],
    "dogrulama": {
     "tip": "http",
@@ -684,7 +724,7 @@
      "Authorization": "Bearer {api_key}"
     }
    },
-   "maliyet": "1 Kasım 2026'ya kadar ücretsiz",
+   "maliyet": "1 Aralık 2026'ya kadar ücretsiz; günde 15M token (20.11.2026 doğrulandı)",
    "desen": [
     "^evren_llm_[A-Za-z0-9_\\-]{8,}$"
    ]
@@ -892,6 +932,14 @@
   ],
   "FAL_API_KEY": [
    "fal",
+   "api_key"
+  ],
+  "OPENCODE_API_KEY": [
+   "opencode-zen",
+   "api_key"
+  ],
+  "OPENCODE_ZEN_API_KEY": [
+   "opencode-zen",
    "api_key"
   ],
   "HIGGSFIELD_KEY_ID": [
