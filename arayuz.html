@@ -599,7 +599,7 @@ async function hizliKaydet(hizmet, deger){
 /* --- kutu iki iş yapar: anahtar yapıştır → kaydet | servis adı yaz → anahtar sayfasına git --- */
 function anahtarGibiMi(s){
   if (/\s/.test(s) || s.length < 20) return false;          /* boşluklu/ksa metin = arama */
-  return /^[A-Za-z0-9_\-:.+/=]{20,}$/.test(s);
+  return /^[A-Za-z0-9ÇĞİÖŞÜçğıöşü_\-:.+/=]{20,}$/.test(s);
 }
 async function yonlendirCiz(q){
   const t = await (await api('/api/ara?q=' + encodeURIComponent(q))).json();

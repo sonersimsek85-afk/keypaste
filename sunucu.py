@@ -237,6 +237,12 @@ def tani(deger: str) -> dict:
             try:
                 if re.match(desen, deger):
                     ozel = _ayirt_edici_onek(desen)
+                    # servis, kendi anahtarının ayırt edici öneğini 'kesin_desen' ile bildirebilir
+                    if h.get("kesin_desen"):
+                        try:
+                            ozel = ozel or bool(re.match(h["kesin_desen"], deger))
+                        except re.error:
+                            pass
                     iki_parcali = ":" in deger
                     adaylar.append({"anahtar": h["anahtar"], "etiket": h["etiket"],
                                     "guven": "yüksek" if ozel else ("orta" if iki_parcali else "düşük"),
