@@ -867,6 +867,93 @@
      "ipucu": "Workers AI izni hesap listesini okumaya yetmiyor — token'a 'Account → Account Settings → Read' ekle ya da dashboard'da Ctrl+K → 'Copy account ID' ile 32 karakterlik kimliği buraya yapıştır"
     }
    ]
+  },
+  {
+   "anahtar": "pymd",
+   "etiket": "py.md (Python URL kısaltıcı)",
+   "kategoriler": [
+    "diğer",
+    "url",
+    "kısa link"
+   ],
+   "eslesme": [
+    "py.md",
+    "pymd",
+    "python micro domain",
+    "url kısaltıcı",
+    "kısa link"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı (X-API-KEY)"
+    }
+   ],
+   "baglanti": "https://py.md/",
+   "adimlar": [
+    "py.md hesabına giriş yap, API/Keys bölümünden token oluştur",
+    "Token'ı API ANAHTARI alanına yapıştır → Kaydet",
+    "Cloudflare gibi görünse de bu token py.md'ye aittir; doğrulama py.md/api/users üzerinden yapılır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://py.md/api/users",
+    "basliklar": {
+     "X-API-KEY": "{api_key}"
+    }
+   },
+   "maliyet": "Ücretsiz · kayıtlı kullanıcı 1500 link/ay",
+   "desen": [
+    "^[A-Za-z0-9]{32}$",
+    "^[A-Za-z0-9]{40}$",
+    "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+   ],
+   "oncelik": 10
+  },
+  {
+   "anahtar": "binance",
+   "etiket": "Binance (PROF futures)",
+   "kategoriler": [
+    "finans",
+    "trading"
+   ],
+   "eslesme": [
+    "binance",
+    "vadeli",
+    "futures",
+    "borsa"
+   ],
+   "alanlar": [
+    {
+     "ad": "api_key",
+     "etiket": "API anahtarı"
+    },
+    {
+     "ad": "secret_key",
+     "etiket": "Secret anahtar"
+    }
+   ],
+   "baglanti": "https://www.binance.com/en/my/settings/api-management",
+   "adimlar": [
+    "binance.com adresine giriş yap",
+    "API Management ekranında 'Create API key' seç",
+    "İzinlerde Spot/Futures okuma + işlem açık, PARA ÇEKME (Withdraw) KAPALI bırak",
+    "IP whitelist'e bu makinenin çıkış IP'sini gir (isteğe bağlı ama önerilir)",
+    "API key ve Secret değerlerini buradaki iki alana yapıştır"
+   ],
+   "dogrulama": {
+    "tip": "http",
+    "yontem": "GET",
+    "url": "https://fapi.binance.com/fapi/v1/account",
+    "basliklar": {
+     "X-MBX-APIKEY": "{api_key}"
+    }
+   },
+   "desen": [
+    "^[A-Za-z0-9]{20,64}$",
+    "^[A-Za-z0-9]{20,64}$"
+   ]
   }
  ],
  "ortam_esleme": {

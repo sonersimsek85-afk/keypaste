@@ -241,11 +241,14 @@ def tani(deger: str) -> dict:
                     adaylar.append({"anahtar": h["anahtar"], "etiket": h["etiket"],
                                     "guven": "yüksek" if ozel else ("orta" if iki_parcali else "düşük"),
                                     "alanlar": [a["ad"] for a in h["alanlar"]],
-                                    "baglanti": h.get("baglanti", ""), "maliyet": h.get("maliyet", "")})
+                                    "baglanti": h.get("baglanti", ""), "maliyet": h.get("maliyet", ""),
+                                    "oncelik": h.get("oncelik", 0)})
                     break
             except re.error:
                 continue
-    adaylar.sort(key=lambda x: 0 if x["guven"] == "yüksek" else 1)
+    # Aynı biçimi paylaşan servislerde (ör. 40 karakterlik py.md / eski Cloudflare token'ı)
+    # katalogda 'oncelik' yüksek olan öne gelir; yine de kullanıcı seçer.
+    adaylar.sort(key=lambda x: (0 if x["guven"] == "yüksek" else 1, -x.get("oncelik", 0)))
     not_ = ""
     if len(adaylar) > 1:
         not_ = "Birden çok servis bu biçimi kullanıyor — hangisi olduğunu sen seç."
