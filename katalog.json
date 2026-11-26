@@ -893,6 +893,7 @@
    "adimlar": [
     "py.md hesabına giriş yap, API/Keys bölümünden token oluştur",
     "Token'ı API ANAHTARI alanına yapıştır → Kaydet",
+    "CloudStream 4.9.0+ için Depo ekle alanına '!lilit' yazılır; eski sürümde 'https://py.md/lilit' tam URL'si kullanılır",
     "Cloudflare gibi görünse de bu token py.md'ye aittir; doğrulama py.md/api/users üzerinden yapılır"
    ],
    "dogrulama": {
