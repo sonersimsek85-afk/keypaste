@@ -914,39 +914,6 @@
    "oncelik": 10
   },
   {
-   "anahtar": "cuttly",
-   "etiket": "Cutt.ly (CloudStream tek kelime / shortcode)",
-   "kategoriler": [
-    "url",
-    "kısa link",
-    "cloudstream"
-   ],
-   "eslesme": [
-    "cutt.ly",
-    "cuttly",
-    "kısa kod",
-    "shortcode",
-    "kisa kod"
-   ],
-   "alanlar": [
-    {
-     "ad": "api_key",
-     "etiket": "API anahtarı (cutt.ly dashboard)"
-    }
-   ],
-   "baglanti": "https://cutt.ly/dashboard",
-   "adimlar": [
-    "cutt.ly hesabına gir, API bölümünden API key'i kopyala",
-    "Anahtarı buraya yapıştır → Kaydet",
-    "CloudStream'de tek kelime yazınca cutt.ly/<kelime> açılır; alias py.md değil cutt.ly'de olmalı"
-   ],
-   "dogrulama": {
-    "tip": "yok"
-   },
-   "maliyet": "Ücretsiz hesapta aylık 3 özel alias (kısa kod) sınırı var",
-   "oncelik": 0
-  },
-  {
    "anahtar": "binance",
    "etiket": "Binance (PROF futures)",
    "kategoriler": [
