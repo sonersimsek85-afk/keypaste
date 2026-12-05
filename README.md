@@ -7,6 +7,58 @@
 
 ---
 
+## Hızlı başlangıç
+
+### 1. Kurulum (venv + bağımlılıklar)
+
+```bash
+git clone https://github.com/sonersimsek85-afk/keypaste.git
+cd keypaste
+python3 -m venv .venv
+.venv/bin/python -m pip install fastapi uvicorn cryptography
+```
+
+### 2. Servisi başlatma
+
+```bash
+.venv/bin/python -m uvicorn sunucu:app --host 127.0.0.1 --port 8789
+# Kurulu düzende (~/.local/share/keypaste altından): ./baslat.sh
+```
+
+Panel yalnız yerelde açılır: <http://127.0.0.1:8789>.
+
+### 3. Kasa kurulumu ve ilk anahtarı kaydetme
+
+Panelde ilk açılışta en az 8 karakterlik **master parola** belirleyip anahtarını hızlı ekle kutusundan kaydedebilirsin; terminalden aynı adımlar:
+
+```bash
+curl -sS -X POST http://127.0.0.1:8789/api/kasa/kur \
+  -H "Content-Type: application/json" \
+  -d '{"parola":"<master-parolan>","goc":true}'
+
+curl -sS -X POST http://127.0.0.1:8789/api/hizli-ekle \
+  -H "Content-Type: application/json" \
+  -d '{"hizmet":"openai","deger":"<api-anahtarin>"}'
+```
+
+### 4. Anahtarı okuma (`keypaste-al`)
+
+```bash
+./keypaste-al --liste
+./keypaste-al openai
+./keypaste-al openai --alan api_key
+```
+
+`keypaste-al`, `127.0.0.1:8789` sunucusuna `~/.config/keypaste/arac.token` (`0600`) ile bağlanır.
+
+### 5. Kasa kilidi ve parola notu
+
+- Varsayılan hareketsizlik kilidi **10 dakikadır**; elle kilitlemek için paneli veya `POST /api/kasa/kilitle` ucunu kullan.
+- Kasa kilitliyken `keypaste-al` ve veri uçları `423` (*kasa kilitli*) döner, sır döndürmez; açmak için panelden veya `POST /api/kasa/ac` ile master parolanı gir.
+- Master parola hiçbir dosyada saklanmaz; kaybedilirse kayıtlar açılamaz (yalnız `SIFIRLA` onayıyla kasa sıfırlanabilir).
+
+---
+
 ## Neden KeyPaste?
 
 Piyasadaki araçlar ya kurumsal (Vault, Infisical, Doppler, Bitwarden Secrets Manager — takım/deploy
