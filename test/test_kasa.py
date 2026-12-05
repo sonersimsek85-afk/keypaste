@@ -50,6 +50,16 @@ def test_yanlis_parola_reddedilir(kasa: Kasa):
     assert kasa.kilitli()          # kasa açılmamalı
 
 
+def test_hatalı_master_parola_bellekteki_dek_anahtarini_kaldirmamalı(kasa: Kasa):
+    """Hatalı parola denemesi kasayı açmamalı ve bellekteki DEK'ı bırakmamalı."""
+    kasa.olustur(PAROLA)
+    kasa.kilit()
+    with pytest.raises(KasaHatasi):
+        kasa.ac("tamamen-hatali-master-parola")
+    assert kasa.kilitli()
+    assert kasa._dek is None
+
+
 def test_kisa_parola_reddedilir(kasa: Kasa):
     with pytest.raises(KasaHatasi):
         kasa.olustur("kisa")
@@ -125,6 +135,22 @@ def test_kurcalanmis_sarmalama_acilamaz(kasa: Kasa):
         kasa.ac(PAROLA)
 
 
+def test_gcm_etiketi_bozuk_icerik_okunamaz(kasa: Kasa):
+    """İçerik bloku son baytındaki GCM etiketi değişirse çözüm hatası vermeli."""
+    kasa.olustur(PAROLA)
+    kasa.yaz({"a": {"alanlar": {"api_key": "deger"}}})
+    govde = json.loads(kasa.dosya.read_text(encoding="utf-8"))
+
+    import base64
+    ct = bytearray(base64.b64decode(govde["icerik"]["ct"]))
+    ct[-1] ^= 0x80
+    govde["icerik"]["ct"] = base64.b64encode(bytes(ct)).decode()
+    kasa.dosya.write_text(json.dumps(govde), encoding="utf-8")
+
+    with pytest.raises(KasaHatasi):
+        kasa.oku()
+
+
 # ---------- P2: göç ----------
 
 def test_goc_kayitlari_korur_ve_yedek_birakir(kasa: Kasa):
@@ -197,6 +223,15 @@ def test_otomatik_kilit_kapali(kasa: Kasa):
     kasa._son_etkinlik = time.time() - 99999
     assert kasa.denetle_otomatik_kilit() is False
     assert not kasa.kilitli()
+
+
+def test_otomatik_kilit_sure_bittiğinde_kalan_sure_0_olur(kasa: Kasa):
+    kasa.olustur(PAROLA)
+    kasa.ayar_yaz("otomatik_kilit_dk", 1)
+    kasa._son_etkinlik = time.time() - 61
+    assert kasa.kalan_sn() == 0
+    assert kasa.denetle_otomatik_kilit() is True
+    assert kasa.kilitli()
 
 
 def test_kalan_sure_bildirilir(kasa: Kasa):

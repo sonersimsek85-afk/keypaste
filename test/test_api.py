@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import sys
+import runpy
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -188,6 +190,14 @@ def test_tanima_bilinmeyen_degeri_bos_dondurur(istemci):
     assert d["adaylar"] == [] and d["not"]
 
 
+def test_eslesmeyen_anahtar_deseni_kabul_etmez(istemci):
+    c, kasa = istemci
+    kur(c, kasa)
+    for deger in ("ghp_cok-kisa", "github_pat_kisa"):
+        d = c.post("/api/tani", json={"deger": deger}).json()
+        assert d["adaylar"] == []
+
+
 def test_ara_servis_adi_anahtar_sayfasina_yonlendirir(istemci):
     """Kutuda servis adı yazılınca yönlendirme için bağlantı dönmeli (anahtar sayfası)."""
     c, kasa = istemci
@@ -237,3 +247,17 @@ def test_panel_hedef_kutusu_ve_otomatik_tanima_icerir(istemci):
     assert "hedef-kutu" in html
     assert "taniCalistir" in html
     assert "kartaGit" in html
+
+
+def test_keypaste_al_kilitli_kasada_okuma_reddeder(monkeypatch):
+    """keypaste-al HTTP 423 yanıtını kilitli kasa hatasına dönüştürmeli."""
+    cli = runpy.run_path(str(KOK / "keypaste-al"))
+
+    def kilitli_urlopen(*args, **kwargs):
+        raise urllib.error.HTTPError("http://127.0.0.1:8789/api/al/github",
+                                     423, "Locked", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", kilitli_urlopen)
+    with pytest.raises(SystemExit) as e:
+        cli["cagir"]("/api/al/github")
+    assert "kasa kilitli" in str(e.value)
