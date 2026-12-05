@@ -261,3 +261,59 @@ def test_keypaste_al_kilitli_kasada_okuma_reddeder(monkeypatch):
     with pytest.raises(SystemExit) as e:
         cli["cagir"]("/api/al/github")
     assert "kasa kilitli" in str(e.value)
+
+
+# ---------- güvenlik: token ve .env yol sınırı (sprint 2) ----------
+
+def test_al_yanlis_token_reddeder_dogru_token_kabul_eder(istemci, monkeypatch):
+    """Araç ucu yalnız doğru token'la sır verir; yanlış/eksik token 403 döner."""
+    c, kasa = istemci
+    kur(c, kasa)
+    assert c.post("/api/hizli-ekle", json={"hizmet": "anthropic", "deger": SIR}).json()["ok"]
+    monkeypatch.setattr(sunucu, "TOKEN", "test-arac-tokeni")
+
+    for basliklar in ({}, {"x-keypaste-token": "yanlis-token"},
+                      {"x-keypaste-token": "test-arac-tokeni-fazla"}):
+        r = c.get("/api/al/anthropic", headers=basliklar)
+        assert r.status_code == 403, (basliklar, r.text)
+        assert SIR not in r.text
+
+    r = c.get("/api/al/anthropic", headers={"x-keypaste-token": "test-arac-tokeni"})
+    assert r.status_code == 200, r.text
+    assert r.json()["alanlar"]["api_key"] == SIR
+
+
+def test_env_deger_yalniz_ev_altindaki_env_dosyasini_okur(tmp_path, monkeypatch):
+    """İstemciden gelen kaynak yolu ev dışına çıkamaz; .env adı ve ev sınırı şart."""
+    ev = tmp_path / "ev"
+    disari = tmp_path / "disari"
+    ev.mkdir()
+    disari.mkdir()
+    (ev / ".env").write_text("OPENAI_API_KEY=sk-ev-ici\n", encoding="utf-8")
+    (disari / ".env").write_text("OPENAI_API_KEY=sk-ev-disi\n", encoding="utf-8")
+    (ev / "notlar.txt").write_text("OPENAI_API_KEY=sk-duz-metin\n", encoding="utf-8")
+    (ev / ".env.local").symlink_to(disari / ".env")      # ev içinden dışarı kaçış
+    monkeypatch.setattr(sunucu, "_ev_dizini", lambda: ev.resolve())
+
+    assert sunucu.env_deger(str(ev / ".env"), "OPENAI_API_KEY") == "sk-ev-ici"
+    assert sunucu.env_deger(str(disari / ".env"), "OPENAI_API_KEY") is None
+    assert sunucu.env_deger(str(ev / "notlar.txt"), "OPENAI_API_KEY") is None
+    assert sunucu.env_deger(str(ev / ".env.local"), "OPENAI_API_KEY") is None
+    assert sunucu.env_deger("/etc/passwd", "root") is None
+    assert sunucu.env_deger(str(ev / ".env"), "YOK_BOYLE_BIR_DEGISKEN") is None
+    assert sunucu.env_deger("", "OPENAI_API_KEY") is None
+
+
+def test_env_aktar_ev_disindaki_kaynaktan_sir_almaz(istemci, tmp_path):
+    """`/api/env-aktar` istemcinin verdiği dosyayı keyfî okumamalı."""
+    disari = tmp_path / "gizli.env"
+    disari.write_text("OPENAI_API_KEY=sk-ev-disi\n", encoding="utf-8")
+    c, kasa = istemci
+    kur(c, kasa)
+    d = c.post("/api/env-aktar", json={"kayitlar": [
+        {"hizmet": "anthropic", "alan": "api_key", "kaynak": str(disari),
+         "degisken": "OPENAI_API_KEY"},
+    ]}).json()
+    assert d["aktarilan"] == 0 and d["hatali"], d
+    assert not kasa.kilitli()
+

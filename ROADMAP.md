@@ -21,6 +21,7 @@
 - [x] Düz metin → şifreli göç (yedekli, geri dönüşlü) + sıfırlama / yedekten kurtarma
 - [x] Kasa açıkken yerel araç köprüsü (600 izinli token) — `keypaste-al` şifreli kasadan okur
 - [x] Yazma-sonrası doğrulama + tekrar deneme (kararsız donanıma karşı; `kdf-kontrol` ile sınanır)
+- [x] Güvenlik yamaları: sabit zamanlı token karşılaştırması, `.env` aktarımında ev dizini + dosya adı sınırı (sprint 2)
 - [ ] Master anahtarı OS kasasında (libsecret / DPAPI / Keychain) → v0.4'e taşındı (bu makinede secret-tool yok)
 - [ ] Panoyu otomatik temizleme → panel değerleri kopyalamadığı için gerekmiyor
 - [ ] Daha çok servis doğrulaması + bakiye sorgusu (düşük/sıfır bakiye uyarısı)

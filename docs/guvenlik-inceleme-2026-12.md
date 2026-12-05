@@ -321,3 +321,17 @@ Bu inceleme **sadece rapor** üretti; kod değişikliği **yapılmadı**. Dal `s
 ## 3-5 Cümle Özet
 
 KeyPaste güvenlik tasarımı sağlam: Argon2id+AES-256-GCM zarf şifreleme, yerel token tabanlı CLI erişimi, 127.0.0.1 bağlama, sır sızıntısı önleme (masking, kilitli kasa 423), atomik 600 yazım. Bulunan en ciddi sorunlar: token karşılaştırması sabit-zamanlı değil (timing attack), `.env` tarama uç noktasında path traversal (sembolik bağ bypass), CORS/CSRF koruması yok. Orta seviyede: nonce tekrar riski (teorik), hata mesajlarında hafif oracle, log dosyası oluşturma penceresinde 644 izin. Düşük seviyede: şifresiz yedek dosyaları, `env_aktar` path traversal, format string injection (düşük risk), katalog.json bütünlüksüz. Tüm bulgular yerel kullanıcı bağlamında veya defense-in-depth kategorisinde; uzaktan kod çalıştırma veya sızdırmazlık ihlali yok. 46 test geçiyor, regresyon riski yok.
+---
+
+## Sprint 2 — kapatılan bulgular (2026-12-05)
+
+- **#1 (YÜKSEK) token karşılaştırması:** `api_al` artık `hmac.compare_digest` kullanıyor
+  (`_token_gecerli`); yanlış/eksik token yine 403, davranış değişmedi.
+- **#10 (DÜŞÜK) `env_deger` yol okuma:** kaynak yolu `resolve(strict=True)` ile çözülüyor;
+  ev dizini dışı, `.env`/`.env.local`/`env` gibi bilinen adlar dışı, düzenli dosya olmayan
+  veya boyut sınırını aşan kaynaklar reddediliyor. Ev içinden dışarı işaret eden sembolik
+  bağ da çözüldükten sonra ev dışında kaldığı için reddediliyor.
+- **Testler:** 3 yeni test (token kabul/ret, `env_deger` sınırları, `/api/env-aktar`
+  ev dışı kaynak) — toplam **54 test geçiyor**. Yeni testler eski kodda kırmızı doğrulandı.
+- **Açık kalan:** #3 CORS/CSRF, #5 hata mesajı oracle'ı, #8 yedek dosyası, #9 log izni,
+  #12 `katalog.json` bütünlüğü. #2 nonce riski teorik olarak duruyor.

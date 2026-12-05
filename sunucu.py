@@ -8,7 +8,7 @@ Katalog: ~/.local/share/keypaste/katalog.json
 Güvenlik: anahtar değeri hiçbir HTTP yanıtında dönmez; panelde maskeli gösterilir.
 """
 from __future__ import annotations
-import json, os, re, secrets, stat, sys, urllib.error, urllib.request
+import hmac, json, os, re, secrets, stat, sys, urllib.error, urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -431,10 +431,44 @@ def api_env_tara(t: Tarama):
     return {"ok": True, "kok": str(kok), "bulunanlar": bulunanlar}
 
 
+def _ev_dizini() -> Path:
+    return Path.home().resolve()
+
+
+def _env_dosyasi(kaynak: str) -> Path | None:
+    """Yalnız ev dizini altındaki gerçek .env dosyalarını kabul eder.
+
+    `kaynak` istemciden gelir; ham `Path(kaynak)` okumak `/etc/passwd` gibi
+    dosyalara ve ev dışına işaret eden sembolik bağlara yol açıyordu. Burada
+    yol çözülür (sembolik bağlar dahil), ev dizini dışındaysa, adı bilinen
+    .env adlarından biri değilse veya boyut sınırını aşıyorsa reddedilir.
+    """
+    if not kaynak:
+        return None
+    try:
+        yol = Path(kaynak).expanduser().resolve(strict=True)
+    except (OSError, RuntimeError):
+        return None
+    ev = _ev_dizini()
+    if yol != ev and ev not in yol.parents:
+        return None
+    if yol.name not in ENV_ADLARI:
+        return None
+    try:
+        if not yol.is_file() or yol.stat().st_size > AZAMI_BOYUT:
+            return None
+    except OSError:
+        return None
+    return yol
+
+
 def env_deger(kaynak: str, degisken: str) -> str | None:
     """Değeri dosyadan sunucu tarafında okur — anahtar hiç tarayıcıya gitmez."""
+    yol = _env_dosyasi(kaynak)
+    if yol is None:
+        return None
     try:
-        for satir in Path(kaynak).read_text(encoding="utf-8", errors="ignore").splitlines():
+        for satir in yol.read_text(encoding="utf-8", errors="ignore").splitlines():
             s = satir.strip()
             if not s or s.startswith("#") or "=" not in s:
                 continue
@@ -645,9 +679,14 @@ def _token_yukle() -> str:
 TOKEN = _token_yukle()
 
 
+def _token_gecerli(verilen: str | None) -> bool:
+    """Token karşılaştırması sabit zamanlı olmalı (timing attack)."""
+    return hmac.compare_digest((verilen or "").encode("utf-8"), TOKEN.encode("utf-8"))
+
+
 @app.get("/api/al/{hizmet}")
 def api_al(hizmet: str, request: Request):
-    if request.headers.get("x-keypaste-token") != TOKEN:
+    if not _token_gecerli(request.headers.get("x-keypaste-token")):
         return JSONResponse(status_code=403, content={"ok": False, "hata": "yerel araç yetkisi yok"})
     alanlar = (depo_oku().get(hizmet) or {}).get("alanlar") or {}
     if not alanlar:
